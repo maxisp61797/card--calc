@@ -490,6 +490,36 @@
       line-height: 1.6;
     }
 
+    .scheme-note.is-collapsible {
+      cursor: pointer;
+    }
+
+    .note-body.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 4px;
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+
+    .note-toggle-btn:hover {
+      background: #fed7aa;
+      color: #7c2d12;
+    }
+
     .note-line + .note-line {
       margin-top: 4px;
     }
@@ -968,6 +998,18 @@
         renderResults();
       });
       els.amountInput.addEventListener('input', renderResults);
+
+      els.resultsContainer.addEventListener('click', (e) => {
+        const noteBox = e.target.closest('.scheme-note.is-collapsible');
+        if (!noteBox) return;
+        const body = noteBox.querySelector('.note-body');
+        const btn = noteBox.querySelector('.note-toggle-btn');
+        const expanded = noteBox.getAttribute('data-expanded') === 'true';
+        const nextState = !expanded;
+        noteBox.setAttribute('data-expanded', String(nextState));
+        if (body) body.classList.toggle('collapsed', !nextState);
+        if (btn) btn.textContent = nextState ? '收合提醒 ▴' : '展開完整提醒 ▾';
+      });
     }
 
     async function fetchFromGas(url, silentIfCached) {
@@ -1394,12 +1436,17 @@
         const badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
         const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, selectedPay);
 
+        const fullNoteText = notes.join(' ');
+        const isLongNote = notes.length > 2 || fullNoteText.length > 52;
+        const noteInnerHtml = notes.length === 1
+          ? escapeHtml(notes[0])
+          : notes.map(n => `<div class="note-line">• ${escapeHtml(n)}</div>`).join('');
+
         const noteHtml = notes.length
-          ? `<div class="scheme-note">💡 <strong>搜尋提醒：</strong>${
-              notes.length === 1
-                ? escapeHtml(notes[0])
-                : notes.map(n => `<div class="note-line">• ${escapeHtml(n)}</div>`).join('')
-            }</div>`
+          ? `<div class="scheme-note ${isLongNote ? 'is-collapsible' : ''}" data-expanded="false">
+              <div class="note-body ${isLongNote ? 'collapsed' : ''}">💡 <strong>搜尋提醒：</strong>${noteInnerHtml}</div>
+              ${isLongNote ? '<button type="button" class="note-toggle-btn">展開完整提醒 ▾</button>' : ''}
+            </div>`
           : '';
 
         return `
