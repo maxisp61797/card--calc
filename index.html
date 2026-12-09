@@ -734,12 +734,6 @@
       </div>
     </header>
 
-    <nav class="main-tabs" aria-label="功能切換">
-      <button type="button" class="main-tab-btn active" id="tabBtnStore" data-tab="store">💳 依通路查回饋</button>
-      <button type="button" class="main-tab-btn" id="tabBtnPay" data-tab="pay">📱 行動支付與綁定攻略</button>
-    </nav>
-
-    <div id="tabStoreView" class="tab-view active">
     <section class="panel">
       <label for="gasUrl">Google Apps Script Web App 網址</label>
       <div class="config-row">
@@ -826,25 +820,9 @@
         </div>
       </div>
 
-      <div class="grid-3" style="margin-bottom: 14px;">
-        <div>
-          <label for="paySelect">支付方式篩選（已排除 Apple Pay）</label>
-          <select id="paySelect">
-            <option value="">全部支付方式</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="amountInput">消費金額（TWD）</label>
-          <input type="number" id="amountInput" min="0" step="1" placeholder="輸入消費金額" />
-        </div>
-
-        <div>
-          <span class="section-label">🔗 預設綁定與結帳提示（Pay_Links）</span>
-          <div class="pay-link-banner empty-hint" id="payLinkBanner">
-            選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。
-          </div>
-        </div>
+      <div style="margin-bottom: 14px;">
+        <label for="amountInput">消費金額（TWD）</label>
+        <input type="number" id="amountInput" min="0" step="1" placeholder="輸入消費金額" />
       </div>
 
       <div class="rect-group" id="searchMatchGroup" style="display:none;">
@@ -869,60 +847,6 @@
     </section>
     </div>
 
-    <div id="tabPayView" class="tab-view">
-      <!-- 區塊 1：TWQR 共通 QR Code 現場結帳決策樹 -->
-      <section class="panel">
-        <h2 class="guide-section-title">
-          <span>1️⃣ TWQR 共通立牌現場結帳決策樹</span>
-          <span class="status-bar">小吃攤／早餐店／市場通用</span>
-        </h2>
-        <div class="twqr-steps">
-          <div class="twqr-step-card step-1">
-            <span class="twqr-step-badge">第 1 順位｜信用卡通道</span>
-            <div class="twqr-step-title">台新 Richart 卡（台新TWQR Pay）</div>
-            <div class="twqr-step-desc">確認切換至<strong>「Pay著刷」</strong>享最高 <strong>3.8%</strong> 回饋；適合有開通信用卡收單的店家。</div>
-          </div>
-          <div class="twqr-step-card step-2">
-            <span class="twqr-step-badge">第 2 順位｜帳戶扣款備援</span>
-            <div class="twqr-step-title">悠遊付（富邦帳戶）／全支付（銀行帳戶）</div>
-            <div class="twqr-step-desc">若掃 TWQR 顯示<strong>「不支援信用卡／交易失敗」</strong>，代表店家僅開通帳戶扣款，改用悠遊付直扣台北富邦數位帳戶或全支付帳戶扣款。</div>
-          </div>
-          <div class="twqr-step-card">
-            <span class="twqr-step-badge">第 3 順位｜專屬立牌補位</span>
-            <div class="twqr-step-title">街口支付 / LINE Pay 專屬立牌</div>
-            <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，直接開該支付結帳：<strong>LINE Pay</strong> 優先永豐 DAWHO 卡（額滿改切台新 Richart 卡）；<strong>街口支付</strong>用台新街口聯名卡。</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 區塊 3：三大容易踩雷的排除與門檻速查 -->
-      <section class="panel">
-        <h2 class="guide-section-title">
-          <span>2️⃣ 結帳高頻踩雷排除與門檻速查</span>
-          <span class="status-bar">避開 0% 排除通路</span>
-        </h2>
-        <div class="trap-list">
-          <div class="trap-item">
-            <strong>🏪 四大超商與大眾運輸：</strong>星展 eco 永續卡<strong>排除</strong>四大超商與大眾運輸。7-ELEVEN 優先用 <strong>icash Pay（中信 uniopen 聯名卡單筆滿 $199 享 7%）</strong>或 <strong>台新Pay（Richart 卡 3.8%）</strong>；全家可用 <strong>台新Pay / 全盈+Pay</strong>；台鐵、捷運、YouBike 直接用 <strong>悠遊付（富邦帳戶）</strong>。
-          </div>
-          <div class="trap-item">
-            <strong>🛒 全聯福利中心：</strong>永豐 DAWHO 卡<strong>排除</strong>全聯消費（無回饋）。全聯結帳請直接使用 <strong>全支付（連結銀行帳戶）</strong>或 <strong>台新Pay</strong>。
-          </div>
-          <div class="trap-item">
-            <strong>🛍️ 大江購物中心與特定排除：</strong>大江購物中心優先刷 <strong>玉山大江聯名卡</strong>或綁定 <strong>全盈+Pay</strong>；另永豐 DAWHO 卡亦排除麥當勞與中華電信，電信費可改用 <strong>台新街口聯名卡（街口支付）</strong>。
-          </div>
-        </div>
-      </section>
-
-      <!-- 區塊 4：本月高回饋額度上限簡易記帳進度條 -->
-      <section class="panel">
-        <h2 class="guide-section-title">
-          <span>3️⃣ 本月高回饋額度上限進度（本機記帳）</span>
-          <span class="status-bar" id="quotaMonthLabel">當月累計</span>
-        </h2>
-        <div class="quota-grid" id="quotaGrid"></div>
-      </section>
-    </div>
   </div>
 
   <script>
@@ -931,12 +855,6 @@
     const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
     const STORAGE_KEY_QUOTA = 'CARD_CALC_MONTHLY_QUOTA_V1';
     const MAX_HISTORY = 20;
-
-    const QUOTA_CARDS = [
-      { id: 'dawho', name: '永豐 DAWHO 卡（大戶加碼）', cap: 6000, rateText: '國內指定最高 7%（加碼上限 $300/月）', fallback: '滿額改切台新 Richart 卡' },
-      { id: 'uniopen', name: '中信 uniopen 聯名卡（icash Pay 加碼）', cap: 3750, rateText: '7-11／康是美滿 $199 加碼 4%（上限 150 點）', fallback: '滿額改用台新Pay（Richart 卡 3.8%）' },
-      { id: 'cpc', name: '中信中油聯名卡（中油Pay）', cap: 5000, rateText: '線上先儲值再加油最高 6%', fallback: '滿額改用街口支付（全國加油站）' }
-    ];
 
     const STANDARD_PAYS = [
       '實體刷卡',
@@ -1016,17 +934,9 @@
       searchMatchGroup: document.getElementById('searchMatchGroup'),
       searchMatchLabel: document.getElementById('searchMatchLabel'),
       searchMatchRects: document.getElementById('searchMatchRects'),
-      paySelect: document.getElementById('paySelect'),
       amountInput: document.getElementById('amountInput'),
-      payLinkBanner: document.getElementById('payLinkBanner'),
       storeSummary: document.getElementById('storeSummary'),
-      resultsContainer: document.getElementById('resultsContainer'),
-      tabBtnStore: document.getElementById('tabBtnStore'),
-      tabBtnPay: document.getElementById('tabBtnPay'),
-      tabStoreView: document.getElementById('tabStoreView'),
-      tabPayView: document.getElementById('tabPayView'),
-      quotaMonthLabel: document.getElementById('quotaMonthLabel'),
-      quotaGrid: document.getElementById('quotaGrid')
+      resultsContainer: document.getElementById('resultsContainer')
     };
 
     function init() {
@@ -1035,8 +945,6 @@
       populatePayOptions();
       renderNewStorePaysCheckboxes();
       syncStoreClearButton();
-      renderPayLinkBanner();
-      renderQuotaTracker();
       bindEvents();
 
       const params = new URLSearchParams(window.location.search);
@@ -1152,7 +1060,6 @@
       renderSearchMatches();
       renderHistory();
       populateAddCategorySelects();
-      renderPayLinkBanner();
       renderResults();
     }
 
@@ -1267,14 +1174,8 @@
         renderResults();
       });
 
-      els.paySelect.addEventListener('change', () => {
-        renderPayLinkBanner();
-        renderResults();
-      });
       els.amountInput.addEventListener('input', renderResults);
 
-      els.tabBtnStore.addEventListener('click', () => switchMainTab('store'));
-      els.tabBtnPay.addEventListener('click', () => switchMainTab('pay'));
 
       els.resultsContainer.addEventListener('click', (e) => {
         const noteBox = e.target.closest('.scheme-note.is-collapsible');
@@ -1286,93 +1187,6 @@
         noteBox.setAttribute('data-expanded', String(nextState));
         if (body) body.classList.toggle('collapsed', !nextState);
         if (btn) btn.textContent = nextState ? '收合提醒 ▴' : '展開完整提醒 ▾';
-      });
-    }
-
-    function switchMainTab(tabName) {
-      const isPay = tabName === 'pay';
-      els.tabBtnStore.classList.toggle('active', !isPay);
-      els.tabBtnPay.classList.toggle('active', isPay);
-      els.tabStoreView.classList.toggle('active', !isPay);
-      els.tabPayView.classList.toggle('active', isPay);
-      const headerActions = document.getElementById('storeHeaderActions');
-      if (headerActions) headerActions.style.display = isPay ? 'none' : 'flex';
-    }
-
-    function getCurrentMonthKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function loadQuotaData() {
-      const monthKey = getCurrentMonthKey();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_QUOTA);
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (parsed && parsed.month === monthKey && parsed.spent) {
-          return parsed;
-        }
-      } catch (e) {}
-      return { month: monthKey, spent: {} };
-    }
-
-    function saveQuotaData(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY_QUOTA, JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    function renderQuotaTracker() {
-      const data = loadQuotaData();
-      els.quotaMonthLabel.textContent = `${data.month} 月份（跨月自動歸零）`;
-
-      els.quotaGrid.innerHTML = QUOTA_CARDS.map(card => {
-        const spent = Math.max(0, Number(data.spent[card.id]) || 0);
-        const pct = Math.min(100, Math.round((spent / card.cap) * 100));
-        const remain = Math.max(0, card.cap - spent);
-        const barClass = pct >= 100 ? 'full' : (pct >= 80 ? 'warn' : '');
-
-        return `
-          <div class="quota-card">
-            <div class="quota-top">
-              <span class="quota-title">${escapeHtml(card.name)}</span>
-              <strong>$${spent.toLocaleString()} / $${card.cap.toLocaleString()}</strong>
-            </div>
-            <div class="quota-sub">${escapeHtml(card.rateText)}｜剩餘可刷 <strong>$${remain.toLocaleString()}</strong></div>
-            <div class="quota-bar-track">
-              <div class="quota-bar-fill ${barClass}" style="width:${pct}%"></div>
-            </div>
-            <div class="quota-sub" style="margin-bottom:0;">${pct >= 100 ? '⚠️ 已達上限：' + escapeHtml(card.fallback) : '備援：' + escapeHtml(card.fallback)}</div>
-            <div class="quota-controls">
-              <input type="number" min="0" step="1" placeholder="輸入本次金額" data-quota-input="${card.id}" />
-              <button type="button" class="success-btn" data-quota-add="${card.id}">＋累計</button>
-              <button type="button" class="secondary" data-quota-clear="${card.id}">歸零</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      els.quotaGrid.querySelectorAll('[data-quota-add]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-quota-add');
-          const input = els.quotaGrid.querySelector(`[data-quota-input="${id}"]`);
-          const val = Number(input ? input.value : 0);
-          if (!val || val <= 0) return;
-          const latest = loadQuotaData();
-          latest.spent[id] = (Number(latest.spent[id]) || 0) + Math.round(val);
-          saveQuotaData(latest);
-          renderQuotaTracker();
-        });
-      });
-
-      els.quotaGrid.querySelectorAll('[data-quota-clear]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-quota-clear');
-          const latest = loadQuotaData();
-          latest.spent[id] = 0;
-          saveQuotaData(latest);
-          renderQuotaTracker();
-        });
       });
     }
 
@@ -1656,34 +1470,6 @@
       return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
     }
 
-    function getPayLinkInfo(payMethod) {
-      const target = normToken(payMethod);
-      if (!target) return null;
-      return state.payLinks.find(pl => normToken(pl.pay_method) === target) || null;
-    }
-
-    function renderPayLinkBanner() {
-      const selectedPay = els.paySelect.value;
-      if (!selectedPay) {
-        els.payLinkBanner.className = 'pay-link-banner empty-hint';
-        els.payLinkBanner.innerHTML = '選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。';
-        return;
-      }
-
-      const info = getPayLinkInfo(selectedPay);
-      if (!info) {
-        els.payLinkBanner.className = 'pay-link-banner empty-hint';
-        els.payLinkBanner.innerHTML = `<strong>${escapeHtml(selectedPay)}</strong>：尚未在 Pay_Links 設定預設綁定卡源。`;
-        return;
-      }
-
-      els.payLinkBanner.className = 'pay-link-banner';
-      els.payLinkBanner.innerHTML = `
-        <div class="pay-link-title">預設綁定：${escapeHtml(info.linked_source || '未設定')}</div>
-        <div>${escapeHtml(info.note || '')}</div>
-      `;
-    }
-
     function matchStoreToScheme(store, scheme) {
       const targetCats = (scheme.target_cats || []).map(normToken).filter(Boolean);
       const whiteList = (scheme.allowed_stores || []).map(normToken).filter(Boolean);
@@ -1717,26 +1503,7 @@
         .filter(line => line && !emptyWords.includes(line.toLowerCase()));
     }
 
-    function buildCheckoutLinkHtml(commonPays, selectedPay) {
-      const paysToShow = selectedPay
-        ? commonPays.filter(p => normToken(p) === normToken(selectedPay))
-        : commonPays;
-
-      const rows = paysToShow
-        .map(p => getPayLinkInfo(p))
-        .filter(Boolean);
-
-      if (!rows.length) return '';
-
-      return `<div class="checkout-link-box">${rows.map(r => `
-        <div class="checkout-link-row">
-          🔗 <strong>${escapeHtml(r.pay_method)}</strong>（預設綁定：<strong>${escapeHtml(r.linked_source || '未設定')}</strong>）${r.note ? ` — ${escapeHtml(r.note)}` : ''}
-        </div>
-      `).join('')}</div>`;
-    }
-
     function renderResults() {
-      const selectedPay = els.paySelect.value;
       const rawAmount = els.amountInput.value.trim();
       const hasAmount = rawAmount !== '' && Number(rawAmount) > 0;
       const amount = hasAmount ? Math.max(0, Number(rawAmount)) : 0;
@@ -1774,9 +1541,6 @@
             commonPays = schemePays;
           }
 
-          const payMatched = !selectedPay || commonPays.some(p => normToken(p) === normToken(selectedPay));
-          if (!payMatched) return null;
-
           const rewardAmt = hasAmount ? Math.floor(amount * (Number(sc.rate) || 0)) : null;
 
           return {
@@ -1789,7 +1553,7 @@
         .sort((a, b) => (b.rate || 0) - (a.rate || 0));
 
       if (!matched.length) {
-        els.resultsContainer.innerHTML = '<div class="empty">此通路與所選支付條件目前沒有符合的方案。</div>';
+        els.resultsContainer.innerHTML = '<div class="empty">此通路目前沒有符合的回饋方案。</div>';
         return;
       }
 
@@ -1798,7 +1562,6 @@
         const payText = item.commonPays.join('、');
         const notes = getSheetNoteLines(item);
         const badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
-        const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, selectedPay);
 
         const fullNoteText = notes.join(' ');
         const isLongNote = notes.length > 2 || fullNoteText.length > 52;
@@ -1822,7 +1585,6 @@
               <div class="rate-badge">${badgeText}</div>
             </div>
             <div class="meta">可用支付：${escapeHtml(payText || '依方案規定')}</div>
-            ${checkoutLinkHtml}
             ${noteHtml}
           </div>
         `;
