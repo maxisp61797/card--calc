@@ -728,7 +728,7 @@
   <div class="container">
     <header>
       <h1>💳 信用卡與行動支付回饋試算器</h1>
-      <div class="header-actions">
+      <div class="header-actions" id="storeHeaderActions">
         <span class="status-bar" id="statusText">尚未載入資料</span>
         <button type="button" class="success-btn" id="btnToggleAdd">＋ 新增通路</button>
       </div>
@@ -739,6 +739,7 @@
       <button type="button" class="main-tab-btn" id="tabBtnPay" data-tab="pay">📱 行動支付與綁定攻略</button>
     </nav>
 
+    <div id="tabStoreView" class="tab-view active">
     <section class="panel">
       <label for="gasUrl">Google Apps Script Web App 網址</label>
       <div class="config-row">
@@ -746,8 +747,6 @@
         <button type="button" id="btnLoad">重新同步資料</button>
       </div>
     </section>
-
-    <div id="tabStoreView" class="tab-view active">
     <section class="panel add-panel" id="addStorePanel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <strong style="font-size:1.05rem;">➕ 新增通路至 Google 試算表（Stores）</strong>
@@ -891,7 +890,7 @@
           <div class="twqr-step-card">
             <span class="twqr-step-badge">第 3 順位｜專屬立牌補位</span>
             <div class="twqr-step-title">街口支付 / LINE Pay 專屬立牌</div>
-            <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，切換至「依通路查回饋」輸入店家查詢對應卡片（LINE Pay 優先永豐 DAWHO、街口用台新街口卡）。</div>
+            <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，直接開該支付結帳：<strong>LINE Pay</strong> 優先永豐 DAWHO 卡（額滿改切台新 Richart 卡）；<strong>街口支付</strong>用台新街口聯名卡。</div>
           </div>
         </div>
       </section>
@@ -1296,6 +1295,8 @@
       els.tabBtnPay.classList.toggle('active', isPay);
       els.tabStoreView.classList.toggle('active', !isPay);
       els.tabPayView.classList.toggle('active', isPay);
+      const headerActions = document.getElementById('storeHeaderActions');
+      if (headerActions) headerActions.style.display = isPay ? 'none' : 'flex';
     }
 
     function getCurrentMonthKey() {
