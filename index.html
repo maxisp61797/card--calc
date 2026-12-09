@@ -524,199 +524,6 @@
       margin-top: 4px;
     }
 
-
-    .main-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-      background: #e2e8f0;
-      padding: 5px;
-      border-radius: 12px;
-    }
-
-    .main-tab-btn {
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: transparent;
-      color: #475569;
-      font-size: 0.96rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .main-tab-btn:hover {
-      background: rgba(255, 255, 255, 0.55);
-      color: #1e293b;
-    }
-
-    .main-tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
-    }
-
-    .tab-view {
-      display: none;
-    }
-
-    .tab-view.active {
-      display: block;
-    }
-
-    .guide-section-title {
-      font-size: 1.06rem;
-      font-weight: 700;
-      margin: 0 0 12px 0;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .twqr-steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-
-    .twqr-step-card {
-      border-radius: 10px;
-      padding: 13px 14px;
-      border: 1px solid var(--panel-border);
-      background: #f8fafc;
-    }
-
-    .twqr-step-card.step-1 {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-
-    .twqr-step-card.step-2 {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-
-    .twqr-step-badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 5px;
-      margin-bottom: 6px;
-      background: #1e293b;
-      color: #fff;
-    }
-
-    .step-1 .twqr-step-badge { background: #2563eb; }
-    .step-2 .twqr-step-badge { background: #059669; }
-
-    .twqr-step-title {
-      font-weight: 700;
-      font-size: 0.96rem;
-      margin-bottom: 4px;
-      color: #0f172a;
-    }
-
-    .twqr-step-desc {
-      font-size: 0.85rem;
-      color: #334155;
-      line-height: 1.5;
-    }
-
-    .trap-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .trap-item {
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: var(--note-bg);
-      border: 1px solid var(--note-border);
-      color: #7c2d12;
-      font-size: 0.88rem;
-      line-height: 1.55;
-    }
-
-    .trap-item strong {
-      color: #9a3412;
-    }
-
-    .quota-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .quota-card {
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 13px 14px;
-      background: #fff;
-    }
-
-    .quota-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .quota-title {
-      font-weight: 700;
-      font-size: 0.96rem;
-    }
-
-    .quota-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .quota-bar-track {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .quota-bar-fill {
-      height: 100%;
-      background: var(--success);
-      border-radius: 999px;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .quota-bar-fill.warn { background: #f59e0b; }
-    .quota-bar-fill.full { background: #dc2626; }
-
-    .quota-controls {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      margin-top: 8px;
-    }
-
-    .quota-controls input {
-      padding: 6px 8px;
-      font-size: 0.86rem;
-    }
-
-    .quota-controls button {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-
     .empty {
       text-align: center;
       padding: 28px;
@@ -728,7 +535,7 @@
   <div class="container">
     <header>
       <h1>💳 信用卡與行動支付回饋試算器</h1>
-      <div class="header-actions" id="storeHeaderActions">
+      <div class="header-actions">
         <span class="status-bar" id="statusText">尚未載入資料</span>
         <button type="button" class="success-btn" id="btnToggleAdd">＋ 新增通路</button>
       </div>
@@ -741,6 +548,7 @@
         <button type="button" id="btnLoad">重新同步資料</button>
       </div>
     </section>
+
     <section class="panel add-panel" id="addStorePanel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <strong style="font-size:1.05rem;">➕ 新增通路至 Google 試算表（Stores）</strong>
@@ -820,9 +628,25 @@
         </div>
       </div>
 
-      <div style="margin-bottom: 14px;">
-        <label for="amountInput">消費金額（TWD）</label>
-        <input type="number" id="amountInput" min="0" step="1" placeholder="輸入消費金額" />
+      <div class="grid-3" style="margin-bottom: 14px;">
+        <div>
+          <label for="paySelect">支付方式篩選（已排除 Apple Pay）</label>
+          <select id="paySelect">
+            <option value="">全部支付方式</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="amountInput">消費金額（TWD）</label>
+          <input type="number" id="amountInput" min="0" step="1" placeholder="輸入消費金額" />
+        </div>
+
+        <div>
+          <span class="section-label">🔗 預設綁定與結帳提示（Pay_Links）</span>
+          <div class="pay-link-banner empty-hint" id="payLinkBanner">
+            選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。
+          </div>
+        </div>
       </div>
 
       <div class="rect-group" id="searchMatchGroup" style="display:none;">
@@ -845,15 +669,12 @@
         <div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>
       </div>
     </section>
-    </div>
-
   </div>
 
   <script>
     const STORAGE_KEY_URL = 'CARD_CALC_GAS_URL_V1';
     const STORAGE_KEY_HISTORY = 'CARD_CALC_SEARCH_HISTORY_V1';
     const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
-    const STORAGE_KEY_QUOTA = 'CARD_CALC_MONTHLY_QUOTA_V1';
     const MAX_HISTORY = 20;
 
     const STANDARD_PAYS = [
@@ -873,7 +694,6 @@
 
     const DEFAULT_PAY_LINKS = [
       { pay_method: 'LINE Pay', linked_source: '永豐 DAWHO 卡', note: '大戶加碼優先；額滿改切台新 Richart 卡' },
-      { pay_method: '台新TWQR Pay', linked_source: '台新 Richart 卡', note: '切「Pay著刷」享 3.8%；若店家僅開通帳戶扣款失敗，改用悠遊付（富邦帳戶）或全支付' },
       { pay_method: '台新Pay', linked_source: '台新 Richart 卡', note: '超商／指定通路刷台新Pay享 3.8%' },
       { pay_method: '悠遊付', linked_source: '台北富邦數位帳戶', note: '直扣富邦帳戶（八廚、台鐵、捷運、YouBike）' },
       { pay_method: '全盈+Pay', linked_source: '玉山大江聯名卡', note: '大江購物中心或全家便利商店使用' },
@@ -934,7 +754,9 @@
       searchMatchGroup: document.getElementById('searchMatchGroup'),
       searchMatchLabel: document.getElementById('searchMatchLabel'),
       searchMatchRects: document.getElementById('searchMatchRects'),
+      paySelect: document.getElementById('paySelect'),
       amountInput: document.getElementById('amountInput'),
+      payLinkBanner: document.getElementById('payLinkBanner'),
       storeSummary: document.getElementById('storeSummary'),
       resultsContainer: document.getElementById('resultsContainer')
     };
@@ -945,12 +767,8 @@
       populatePayOptions();
       renderNewStorePaysCheckboxes();
       syncStoreClearButton();
+      renderPayLinkBanner();
       bindEvents();
-
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('tab') === 'pay') {
-        switchMainTab('pay');
-      }
 
       const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
       if (savedUrl) {
@@ -1060,6 +878,7 @@
       renderSearchMatches();
       renderHistory();
       populateAddCategorySelects();
+      renderPayLinkBanner();
       renderResults();
     }
 
@@ -1174,8 +993,11 @@
         renderResults();
       });
 
+      els.paySelect.addEventListener('change', () => {
+        renderPayLinkBanner();
+        renderResults();
+      });
       els.amountInput.addEventListener('input', renderResults);
-
 
       els.resultsContainer.addEventListener('click', (e) => {
         const noteBox = e.target.closest('.scheme-note.is-collapsible');
@@ -1470,6 +1292,34 @@
       return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
     }
 
+    function getPayLinkInfo(payMethod) {
+      const target = normToken(payMethod);
+      if (!target) return null;
+      return state.payLinks.find(pl => normToken(pl.pay_method) === target) || null;
+    }
+
+    function renderPayLinkBanner() {
+      const selectedPay = els.paySelect.value;
+      if (!selectedPay) {
+        els.payLinkBanner.className = 'pay-link-banner empty-hint';
+        els.payLinkBanner.innerHTML = '選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。';
+        return;
+      }
+
+      const info = getPayLinkInfo(selectedPay);
+      if (!info) {
+        els.payLinkBanner.className = 'pay-link-banner empty-hint';
+        els.payLinkBanner.innerHTML = `<strong>${escapeHtml(selectedPay)}</strong>：尚未在 Pay_Links 設定預設綁定卡源。`;
+        return;
+      }
+
+      els.payLinkBanner.className = 'pay-link-banner';
+      els.payLinkBanner.innerHTML = `
+        <div class="pay-link-title">預設綁定：${escapeHtml(info.linked_source || '未設定')}</div>
+        <div>${escapeHtml(info.note || '')}</div>
+      `;
+    }
+
     function matchStoreToScheme(store, scheme) {
       const targetCats = (scheme.target_cats || []).map(normToken).filter(Boolean);
       const whiteList = (scheme.allowed_stores || []).map(normToken).filter(Boolean);
@@ -1503,7 +1353,26 @@
         .filter(line => line && !emptyWords.includes(line.toLowerCase()));
     }
 
+    function buildCheckoutLinkHtml(commonPays, selectedPay) {
+      const paysToShow = selectedPay
+        ? commonPays.filter(p => normToken(p) === normToken(selectedPay))
+        : commonPays;
+
+      const rows = paysToShow
+        .map(p => getPayLinkInfo(p))
+        .filter(Boolean);
+
+      if (!rows.length) return '';
+
+      return `<div class="checkout-link-box">${rows.map(r => `
+        <div class="checkout-link-row">
+          🔗 <strong>${escapeHtml(r.pay_method)}</strong>（預設綁定：<strong>${escapeHtml(r.linked_source || '未設定')}</strong>）${r.note ? ` — ${escapeHtml(r.note)}` : ''}
+        </div>
+      `).join('')}</div>`;
+    }
+
     function renderResults() {
+      const selectedPay = els.paySelect.value;
       const rawAmount = els.amountInput.value.trim();
       const hasAmount = rawAmount !== '' && Number(rawAmount) > 0;
       const amount = hasAmount ? Math.max(0, Number(rawAmount)) : 0;
@@ -1541,6 +1410,9 @@
             commonPays = schemePays;
           }
 
+          const payMatched = !selectedPay || commonPays.some(p => normToken(p) === normToken(selectedPay));
+          if (!payMatched) return null;
+
           const rewardAmt = hasAmount ? Math.floor(amount * (Number(sc.rate) || 0)) : null;
 
           return {
@@ -1553,7 +1425,7 @@
         .sort((a, b) => (b.rate || 0) - (a.rate || 0));
 
       if (!matched.length) {
-        els.resultsContainer.innerHTML = '<div class="empty">此通路目前沒有符合的回饋方案。</div>';
+        els.resultsContainer.innerHTML = '<div class="empty">此通路與所選支付條件目前沒有符合的方案。</div>';
         return;
       }
 
@@ -1562,6 +1434,7 @@
         const payText = item.commonPays.join('、');
         const notes = getSheetNoteLines(item);
         const badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
+        const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, selectedPay);
 
         const fullNoteText = notes.join(' ');
         const isLongNote = notes.length > 2 || fullNoteText.length > 52;
@@ -1585,6 +1458,7 @@
               <div class="rate-badge">${badgeText}</div>
             </div>
             <div class="meta">可用支付：${escapeHtml(payText || '依方案規定')}</div>
+            ${checkoutLinkHtml}
             ${noteHtml}
           </div>
         `;
