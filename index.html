@@ -578,50 +578,6 @@
       flex-wrap: wrap;
     }
 
-    .pay-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .pay-guide-card {
-      border: 1px solid var(--panel-border);
-      border-left: 4px solid var(--success);
-      border-radius: 10px;
-      padding: 12px 14px;
-      background: #ffffff;
-    }
-
-    .pay-guide-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .pay-guide-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .pay-guide-source {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--link-bg);
-      color: var(--link-text);
-      border: 1px solid var(--link-border);
-    }
-
-    .pay-guide-note {
-      font-size: 0.86rem;
-      color: #475569;
-      line-height: 1.5;
-    }
-
     .twqr-steps {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -915,19 +871,10 @@
     </div>
 
     <div id="tabPayView" class="tab-view">
-      <!-- 區塊 1：行動支付綁定總覽卡（同步 Pay_Links） -->
+      <!-- 區塊 1：TWQR 共通 QR Code 現場結帳決策樹 -->
       <section class="panel">
         <h2 class="guide-section-title">
-          <span>1️⃣ 行動支付預設綁定與備援總覽（同步 Pay_Links）</span>
-          <span class="status-bar" id="payLinksCountText">共 0 項</span>
-        </h2>
-        <div class="pay-cards-grid" id="payGuideCards"></div>
-      </section>
-
-      <!-- 區塊 2：TWQR 共通 QR Code 現場結帳決策樹 -->
-      <section class="panel">
-        <h2 class="guide-section-title">
-          <span>2️⃣ TWQR 共通立牌現場結帳決策樹</span>
+          <span>1️⃣ TWQR 共通立牌現場結帳決策樹</span>
           <span class="status-bar">小吃攤／早餐店／市場通用</span>
         </h2>
         <div class="twqr-steps">
@@ -944,7 +891,7 @@
           <div class="twqr-step-card">
             <span class="twqr-step-badge">第 3 順位｜專屬立牌補位</span>
             <div class="twqr-step-title">街口支付 / LINE Pay 專屬立牌</div>
-            <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，依上方「預設綁定總覽」對應卡片結帳（LINE Pay 優先永豐 DAWHO、街口用台新街口卡）。</div>
+            <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，切換至「依通路查回饋」輸入店家查詢對應卡片（LINE Pay 優先永豐 DAWHO、街口用台新街口卡）。</div>
           </div>
         </div>
       </section>
@@ -952,7 +899,7 @@
       <!-- 區塊 3：三大容易踩雷的排除與門檻速查 -->
       <section class="panel">
         <h2 class="guide-section-title">
-          <span>3️⃣ 結帳高頻踩雷排除與門檻速查</span>
+          <span>2️⃣ 結帳高頻踩雷排除與門檻速查</span>
           <span class="status-bar">避開 0% 排除通路</span>
         </h2>
         <div class="trap-list">
@@ -971,7 +918,7 @@
       <!-- 區塊 4：本月高回饋額度上限簡易記帳進度條 -->
       <section class="panel">
         <h2 class="guide-section-title">
-          <span>4️⃣ 本月高回饋額度上限進度（本機記帳）</span>
+          <span>3️⃣ 本月高回饋額度上限進度（本機記帳）</span>
           <span class="status-bar" id="quotaMonthLabel">當月累計</span>
         </h2>
         <div class="quota-grid" id="quotaGrid"></div>
@@ -988,7 +935,7 @@
 
     const QUOTA_CARDS = [
       { id: 'dawho', name: '永豐 DAWHO 卡（大戶加碼）', cap: 6000, rateText: '國內指定最高 7%（加碼上限 $300/月）', fallback: '滿額改切台新 Richart 卡' },
-      { id: 'uniopen', name: '中信 uniopen 聯名卡', cap: 7142, rateText: '7-11／康是美滿 $199 享 7%（上限 500 點）', fallback: '滿額改用台新Pay（Richart 卡 3.8%）' },
+      { id: 'uniopen', name: '中信 uniopen 聯名卡（icash Pay 加碼）', cap: 3750, rateText: '7-11／康是美滿 $199 加碼 4%（上限 150 點）', fallback: '滿額改用台新Pay（Richart 卡 3.8%）' },
       { id: 'cpc', name: '中信中油聯名卡（中油Pay）', cap: 5000, rateText: '線上先儲值再加油最高 6%', fallback: '滿額改用街口支付（全國加油站）' }
     ];
 
@@ -1079,8 +1026,6 @@
       tabBtnPay: document.getElementById('tabBtnPay'),
       tabStoreView: document.getElementById('tabStoreView'),
       tabPayView: document.getElementById('tabPayView'),
-      payLinksCountText: document.getElementById('payLinksCountText'),
-      payGuideCards: document.getElementById('payGuideCards'),
       quotaMonthLabel: document.getElementById('quotaMonthLabel'),
       quotaGrid: document.getElementById('quotaGrid')
     };
@@ -1092,7 +1037,6 @@
       renderNewStorePaysCheckboxes();
       syncStoreClearButton();
       renderPayLinkBanner();
-      renderPayGuideCards();
       renderQuotaTracker();
       bindEvents();
 
@@ -1210,7 +1154,6 @@
       renderHistory();
       populateAddCategorySelects();
       renderPayLinkBanner();
-      renderPayGuideCards();
       renderResults();
     }
 
@@ -1353,20 +1296,6 @@
       els.tabBtnPay.classList.toggle('active', isPay);
       els.tabStoreView.classList.toggle('active', !isPay);
       els.tabPayView.classList.toggle('active', isPay);
-    }
-
-    function renderPayGuideCards() {
-      const list = Array.isArray(state.payLinks) && state.payLinks.length ? state.payLinks : DEFAULT_PAY_LINKS;
-      els.payLinksCountText.textContent = `共 ${list.length} 項`;
-      els.payGuideCards.innerHTML = list.map(item => `
-        <div class="pay-guide-card">
-          <div class="pay-guide-head">
-            <span class="pay-guide-name">${escapeHtml(item.pay_method)}</span>
-            <span class="pay-guide-source">${escapeHtml(item.linked_source || '未設定')}</span>
-          </div>
-          <div class="pay-guide-note">${escapeHtml(item.note || '無額外備註')}</div>
-        </div>
-      `).join('');
     }
 
     function getCurrentMonthKey() {
