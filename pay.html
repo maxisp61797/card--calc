@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行動支付與綁定攻略</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #cbd5e1;
+      --panel-border: #e2e8f0;
+      --note-bg: #fff7ed;
+      --note-border: #fed7aa;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .guide-section-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .twqr-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .twqr-step-card {
+      border-radius: 10px;
+      padding: 13px 14px;
+      border: 1px solid var(--panel-border);
+      background: #f8fafc;
+    }
+
+    .twqr-step-card.step-1 {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .twqr-step-card.step-2 {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .twqr-step-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .step-1 .twqr-step-badge { background: #2563eb; }
+    .step-2 .twqr-step-badge { background: #059669; }
+
+    .twqr-step-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+
+    .twqr-step-desc {
+      font-size: 0.85rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .trap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trap-item {
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--note-bg);
+      border: 1px solid var(--note-border);
+      color: #7c2d12;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .trap-item strong {
+      color: #9a3412;
+    }
+
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .quota-card {
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #fff;
+    }
+
+    .quota-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .quota-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .quota-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .quota-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .quota-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .quota-bar-fill.warn { background: #f59e0b; }
+    .quota-bar-fill.full { background: #dc2626; }
+
+    .quota-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    input[type="number"] {
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      width: 100%;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.success-btn { background: var(--success); }
+    button.success-btn:hover { background: #047857; }
+    button.secondary { background: #e2e8f0; color: #1e293b; }
+    button.secondary:hover { background: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📱 行動支付與綁定攻略</h1>
+      <span class="status-bar">現場結帳防呆與額度控管</span>
+    </header>
+
+    <section class="panel">
+      <h2 class="guide-section-title">
+        <span>1️⃣ TWQR 共通立牌現場結帳決策樹</span>
+        <span class="status-bar">小吃攤／早餐店／市場通用</span>
+      </h2>
+      <div class="twqr-steps">
+        <div class="twqr-step-card step-1">
+          <span class="twqr-step-badge">第 1 順位｜信用卡通道</span>
+          <div class="twqr-step-title">台新 Richart 卡（台新TWQR Pay）</div>
+          <div class="twqr-step-desc">確認切換至<strong>「Pay著刷」</strong>享最高 <strong>3.8%</strong> 回饋；適合有開通信用卡收單的店家。</div>
+        </div>
+        <div class="twqr-step-card step-2">
+          <span class="twqr-step-badge">第 2 順位｜帳戶扣款備援</span>
+          <div class="twqr-step-title">悠遊付（富邦帳戶）／全支付（銀行帳戶）</div>
+          <div class="twqr-step-desc">若掃 TWQR 顯示<strong>「不支援信用卡／交易失敗」</strong>，代表店家僅開通帳戶扣款，改用悠遊付直扣台北富邦數位帳戶或全支付帳戶扣款。</div>
+        </div>
+        <div class="twqr-step-card">
+          <span class="twqr-step-badge">第 3 順位｜專屬立牌補位</span>
+          <div class="twqr-step-title">街口支付 / LINE Pay 專屬立牌</div>
+          <div class="twqr-step-desc">若店家未貼 TWQR、僅貼特定支付立牌，直接開該支付結帳：<strong>LINE Pay</strong> 優先永豐 DAWHO 卡（額滿改切台新 Richart 卡）；<strong>街口支付</strong>用台新街口聯名卡。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="guide-section-title">
+        <span>2️⃣ 結帳高頻踩雷排除與門檻速查</span>
+        <span class="status-bar">避開 0% 排除通路</span>
+      </h2>
+      <div class="trap-list">
+        <div class="trap-item">
+          <strong>🏪 四大超商與大眾運輸：</strong>星展 eco 永續卡<strong>排除</strong>四大超商與大眾運輸。7-ELEVEN 優先用 <strong>icash Pay（中信 uniopen 聯名卡單筆滿 $199 享 7%）</strong>或 <strong>台新Pay（Richart 卡 3.8%）</strong>；全家可用 <strong>台新Pay / 全盈+Pay</strong>；台鐵、捷運、YouBike 直接用 <strong>悠遊付（富邦帳戶）</strong>。
+        </div>
+        <div class="trap-item">
+          <strong>🛒 全聯福利中心：</strong>永豐 DAWHO 卡<strong>排除</strong>全聯消費（無回饋）。全聯結帳請直接使用 <strong>全支付（連結銀行帳戶）</strong>或 <strong>台新Pay</strong>。
+        </div>
+        <div class="trap-item">
+          <strong>🛍️ 大江購物中心與特定排除：</strong>大江購物中心優先刷 <strong>玉山大江聯名卡</strong>或綁定 <strong>全盈+Pay</strong>；另永豐 DAWHO 卡亦排除麥當勞與中華電信，電信費可改用 <strong>台新街口聯名卡（街口支付）</strong>。
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="guide-section-title">
+        <span>3️⃣ 本月高回饋額度上限進度（本機記帳）</span>
+        <span class="status-bar" id="quotaMonthLabel">當月累計</span>
+      </h2>
+      <div class="quota-grid" id="quotaGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY_QUOTA = 'CARD_CALC_MONTHLY_QUOTA_V1';
+
+    const QUOTA_CARDS = [
+      { id: 'dawho', name: '永豐 DAWHO 卡（大戶加碼）', cap: 6000, rateText: '國內指定最高 7%（加碼上限 $300/月）', fallback: '滿額改切台新 Richart 卡' },
+      { id: 'uniopen', name: '中信 uniopen 聯名卡（icash Pay 加碼）', cap: 3750, rateText: '7-11／康是美滿 $199 加碼 4%（上限 150 點）', fallback: '滿額改用台新Pay（Richart 卡 3.8%）' },
+      { id: 'cpc', name: '中信中油聯名卡（中油Pay）', cap: 5000, rateText: '線上先儲值再加油最高 6%', fallback: '滿額改用街口支付（全國加油站）' }
+    ];
+
+    const els = {
+      quotaMonthLabel: document.getElementById('quotaMonthLabel'),
+      quotaGrid: document.getElementById('quotaGrid')
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function loadQuotaData() {
+      const monthKey = getCurrentMonthKey();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_QUOTA);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.month === monthKey && parsed.spent) {
+          return parsed;
+        }
+      } catch (e) {}
+      return { month: monthKey, spent: {} };
+    }
+
+    function saveQuotaData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_QUOTA, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function renderQuotaTracker() {
+      const data = loadQuotaData();
+      els.quotaMonthLabel.textContent = `${data.month} 月份（跨月自動歸零）`;
+
+      els.quotaGrid.innerHTML = QUOTA_CARDS.map(card => {
+        const spent = Math.max(0, Number(data.spent[card.id]) || 0);
+        const pct = Math.min(100, Math.round((spent / card.cap) * 100));
+        const remain = Math.max(0, card.cap - spent);
+        const barClass = pct >= 100 ? 'full' : (pct >= 80 ? 'warn' : '');
+
+        return `
+          <div class="quota-card">
+            <div class="quota-top">
+              <span class="quota-title">${escapeHtml(card.name)}</span>
+              <strong>$${spent.toLocaleString()} / $${card.cap.toLocaleString()}</strong>
+            </div>
+            <div class="quota-sub">${escapeHtml(card.rateText)}｜剩餘可刷 <strong>$${remain.toLocaleString()}</strong></div>
+            <div class="quota-bar-track">
+              <div class="quota-bar-fill ${barClass}" style="width:${pct}%"></div>
+            </div>
+            <div class="quota-sub" style="margin-bottom:0;">${pct >= 100 ? '⚠️ 已達上限：' + escapeHtml(card.fallback) : '備援：' + escapeHtml(card.fallback)}</div>
+            <div class="quota-controls">
+              <input type="number" min="0" step="1" placeholder="輸入本次金額" data-quota-input="${card.id}" />
+              <button type="button" class="success-btn" data-quota-add="${card.id}">＋累計</button>
+              <button type="button" class="secondary" data-quota-clear="${card.id}">歸零</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      els.quotaGrid.querySelectorAll('[data-quota-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-quota-add');
+          const input = els.quotaGrid.querySelector(`[data-quota-input="${id}"]`);
+          const val = Number(input ? input.value : 0);
+          if (!val || val <= 0) return;
+          const latest = loadQuotaData();
+          latest.spent[id] = (Number(latest.spent[id]) || 0) + Math.round(val);
+          saveQuotaData(latest);
+          renderQuotaTracker();
+        });
+      });
+
+      els.quotaGrid.querySelectorAll('[data-quota-clear]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-quota-clear');
+          const latest = loadQuotaData();
+          latest.spent[id] = 0;
+          saveQuotaData(latest);
+          renderQuotaTracker();
+        });
+      });
+    }
+
+    renderQuotaTracker();
+  </script>
+</body>
+</html>
