@@ -1329,18 +1329,31 @@
       const storeSub = normToken(store.sub_cat);
       const storeName = normToken(store.store_name);
 
-      if (blackList.length && storeName && blackList.includes(storeName)) return false;
+      if (blackList.length && storeName && blackList.includes(storeName)) {
+        return false;
+      }
 
-      if (targetCats.includes('all')) return true;
-      if (whiteList.length && whiteList.includes(storeName)) return true;
-      if (targetCats.includes('list')) return whiteList.includes(storeName);
+      if (!targetCats.length && !whiteList.length) {
+        return true;
+      }
 
-      if (!targetCats.length && !whiteList.length) return true;
+      if (targetCats.includes('all')) {
+        return true;
+      }
+
+      if (targetCats.includes('list') && storeName && whiteList.includes(storeName)) {
+        return true;
+      }
+
+      const nonSpecialCats = targetCats.filter(c => c !== 'all' && c !== 'list');
+      if (!nonSpecialCats.length) {
+        return false;
+      }
 
       return (
-        (storeMain && targetCats.includes(storeMain)) ||
-        (storeSub && targetCats.includes(storeSub)) ||
-        (storeName && targetCats.includes(storeName))
+        (storeSub && nonSpecialCats.includes(storeSub)) ||
+        (storeMain && nonSpecialCats.includes(storeMain)) ||
+        (storeName && nonSpecialCats.includes(storeName))
       );
     }
 
