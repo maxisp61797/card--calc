@@ -325,6 +325,31 @@
       margin-bottom: 14px;
     }
 
+
+    .search-match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .btn-expand-toggle {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-expand-toggle:hover {
+      background: #dbeafe;
+    }
+
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -805,7 +830,10 @@
       </div>
 
       <div class="rect-group" id="searchMatchGroup" style="display:none;">
-        <span class="section-label" id="searchMatchLabel">篩選結果</span>
+        <div class="search-match-header">
+          <span class="section-label" id="searchMatchLabel" style="margin:0;">篩選結果</span>
+          <button type="button" class="btn-expand-toggle" id="btnToggleSearchExpand" style="display:none;">全部展開 ▾</button>
+        </div>
         <div class="rect-grid" id="searchMatchRects"></div>
       </div>
 
@@ -872,6 +900,7 @@
       selectedStoreName: '',
       manualStorePays: [],
       editingStoreOriginalName: '',
+      searchExpanded: false,
       history: []
     };
 
@@ -916,6 +945,7 @@
       btnClearStoreInput: document.getElementById('btnClearStoreInput'),
       searchMatchGroup: document.getElementById('searchMatchGroup'),
       searchMatchLabel: document.getElementById('searchMatchLabel'),
+      btnToggleSearchExpand: document.getElementById('btnToggleSearchExpand'),
       searchMatchRects: document.getElementById('searchMatchRects'),
       paySelect: document.getElementById('paySelect'),
       amountInput: document.getElementById('amountInput'),
@@ -1153,7 +1183,13 @@
 
       els.btnClearStoreInput.addEventListener('click', clearStoreSelection);
 
+      els.btnToggleSearchExpand.addEventListener('click', () => {
+        state.searchExpanded = !state.searchExpanded;
+        renderSearchMatches();
+      });
+
       els.storeInput.addEventListener('input', () => {
+        state.searchExpanded = false;
         const kw = els.storeInput.value.trim();
         syncStoreClearButton();
         const exact = state.stores.find(s => s.store_name.toLowerCase() === kw.toLowerCase());
@@ -1308,6 +1344,7 @@
         btn.addEventListener('click', () => {
           state.selectedSubCat = btn.getAttribute('data-sub');
           state.selectedStoreName = '';
+          state.searchExpanded = false;
           syncStoreClearButton();
           updatePickerLabels();
           closeAllPopovers();
@@ -1335,15 +1372,34 @@
         return true;
       });
 
+      const SEARCH_PREVIEW_LIMIT = 40;
+      const canExpand = matches.length > SEARCH_PREVIEW_LIMIT;
+      const visibleMatches = (canExpand && !state.searchExpanded)
+        ? matches.slice(0, SEARCH_PREVIEW_LIMIT)
+        : matches;
+
       els.searchMatchGroup.style.display = 'block';
-      els.searchMatchLabel.textContent = `篩選結果（${matches.length} 筆，點選即可查詢並加入歷史）`;
+      els.searchMatchLabel.textContent = canExpand && !state.searchExpanded
+        ? `篩選結果（共 ${matches.length} 筆，目前顯示前 ${visibleMatches.length} 筆，點選即可查詢並加入歷史）`
+        : `篩選結果（共 ${matches.length} 筆，點選即可查詢並加入歷史）`;
+
+      if (els.btnToggleSearchExpand) {
+        if (canExpand) {
+          els.btnToggleSearchExpand.style.display = 'inline-block';
+          els.btnToggleSearchExpand.textContent = state.searchExpanded
+            ? `收合為前 ${SEARCH_PREVIEW_LIMIT} 筆 ▴`
+            : `全部展開（共 ${matches.length} 筆） ▾`;
+        } else {
+          els.btnToggleSearchExpand.style.display = 'none';
+        }
+      }
 
       if (!matches.length) {
         els.searchMatchRects.innerHTML = '<span class="meta">無符合的通路</span>';
         return;
       }
 
-      els.searchMatchRects.innerHTML = matches.slice(0, 40).map(s => {
+      els.searchMatchRects.innerHTML = visibleMatches.map(s => {
         const active = s.store_name === state.selectedStoreName ? 'store-active' : '';
         return `<button type="button" class="rect-btn ${active}" data-store="${escapeAttr(s.store_name)}">${escapeHtml(s.store_name)}</button>`;
       }).join('');
