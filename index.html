@@ -404,6 +404,19 @@
       margin-bottom: 2px;
     }
 
+
+    .location-warning-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
     .store-summary {
       display: flex;
       flex-wrap: wrap;
@@ -747,6 +760,7 @@
 
     <section class="panel">
       <div class="store-summary" id="storeSummary" style="display:none;"></div>
+      <div class="location-warning-box" id="locationWarningBox"></div>
       <div class="store-pay-picker" id="storePayPicker" style="display:none;"></div>
       <div id="resultsContainer">
         <div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>
@@ -843,6 +857,7 @@
       amountInput: document.getElementById('amountInput'),
       payLinkBanner: document.getElementById('payLinkBanner'),
       storeSummary: document.getElementById('storeSummary'),
+      locationWarningBox: document.getElementById('locationWarningBox'),
       storePayPicker: document.getElementById('storePayPicker'),
       resultsContainer: document.getElementById('resultsContainer')
     };
@@ -1487,6 +1502,43 @@
       `).join('')}</div>`;
     }
 
+
+    const LOCATION_SENSITIVE_STORES = [
+      '麥當勞', '肯德基', '漢堡王', '星巴克', '路易莎咖啡', '85度C',
+      '海底撈', '屋馬燒肉', '茶六燒肉堂', '碳佐麻里', '雞湯大叔',
+      'gonna共樂遊', 'BRUN 不然', 'CAFE ACME', '貳樓', '樂子 the Diner',
+      'Mister Donut', 'COLD STONE', '21世紀風味館', 'Semeur聖娜', 'CupiCho',
+      '爭鮮迴轉壽司', '爭鮮PLUS', '錢都日式涮涮鍋', '客美多咖啡', 'すき家 SUKIYA',
+      '必勝客', '摩斯漢堡', '台灣壽司郎', 'CoCo都可', '鼎王麻辣鍋',
+      '無老鍋', '老四川巴蜀麻辣燙', 'JAI 宅', '輕井澤鍋物', '湯棧',
+      '大戶屋', '五十嵐', '50嵐', '得正', '五桐號', '龜記',
+      'UG TEA', '叮哥茶飲', 'CAFE!N', '%Arabica', 'COMPOSE COFFEE',
+      '清心福全', '三商餐飲', '錢櫃KTV', '好樂迪KTV', '享溫馨KTV',
+      '威秀影城', '國賓影城', '新光影城', '喜樂時代影城', '秀泰影城'
+    ];
+
+    function renderLocationWarning(store) {
+      if (!store) {
+        els.locationWarningBox.style.display = 'none';
+        els.locationWarningBox.innerHTML = '';
+        return;
+      }
+      const sName = String(store.store_name || '').trim();
+      const isSensitive =
+        (store.main_cat === '餐飲外送' && ['餐飲', '飲品', '娛樂'].includes(store.sub_cat)) ||
+        LOCATION_SENSITIVE_STORES.some(k => sName.toLowerCase().includes(k.toLowerCase()));
+
+      if (!isSensitive) {
+        els.locationWarningBox.style.display = 'none';
+        els.locationWarningBox.innerHTML = '';
+        return;
+      }
+
+      els.locationWarningBox.style.display = 'block';
+      els.locationWarningBox.innerHTML =
+        `⚠️ <strong>地點／歸類提醒（${escapeHtml(sName)}）：</strong>此品牌在不同場域（街邊店、百貨／購物中心、量販店、美食街或車站／醫院商場）可能由商場或賣場統一請款，刷卡 MCC 或認列類別不一定完全相同；結帳前請留意收銀／發票抬頭，必要時可改用行動支付或拆分成「${escapeHtml(sName)}（百貨／商場）」另行記錄。`;
+    }
+
     function renderStorePayPicker(store) {
       if (!store) {
         els.storePayPicker.style.display = 'none';
@@ -1551,6 +1603,7 @@
 
       if (!store) {
         els.storeSummary.style.display = 'none';
+        renderLocationWarning(null);
         els.storePayPicker.style.display = 'none';
         els.resultsContainer.innerHTML = '<div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>';
         return;
@@ -1566,6 +1619,7 @@
         <div>試算表原註記：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</div>
       `;
 
+      renderLocationWarning(store);
       renderStorePayPicker(store);
 
       let activePaysFilter = [...state.manualStorePays];
