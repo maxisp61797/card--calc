@@ -413,8 +413,64 @@
       padding: 12px 14px;
       background: var(--accent-bg);
       border-radius: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       font-size: 0.92rem;
+    }
+
+    .store-pay-picker {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .store-pay-picker-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .store-pay-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pay-chip-btn {
+      padding: 6px 11px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pay-chip-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .pay-chip-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pay-chip-btn.sheet-hint:not(.selected) {
+      border-style: dashed;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+      background: #eff6ff;
     }
 
     .tag {
@@ -665,6 +721,7 @@
 
     <section class="panel">
       <div class="store-summary" id="storeSummary" style="display:none;"></div>
+      <div class="store-pay-picker" id="storePayPicker" style="display:none;"></div>
       <div id="resultsContainer">
         <div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>
       </div>
@@ -712,6 +769,7 @@
       selectedMainCat: '',
       selectedSubCat: '',
       selectedStoreName: '',
+      manualStorePays: [],
       history: []
     };
 
@@ -758,6 +816,7 @@
       amountInput: document.getElementById('amountInput'),
       payLinkBanner: document.getElementById('payLinkBanner'),
       storeSummary: document.getElementById('storeSummary'),
+      storePayPicker: document.getElementById('storePayPicker'),
       resultsContainer: document.getElementById('resultsContainer')
     };
 
@@ -796,6 +855,7 @@
     function clearStoreSelection() {
       els.storeInput.value = '';
       state.selectedStoreName = '';
+      state.manualStorePays = [];
       syncStoreClearButton();
       renderSearchMatches();
       renderHistory();
@@ -868,6 +928,7 @@
         state.selectedMainCat = '';
         state.selectedSubCat = '';
         state.selectedStoreName = '';
+        state.manualStorePays = [];
         els.storeInput.value = '';
       }
 
@@ -1188,6 +1249,9 @@
         alert(`在目前同步資料中找不到「${name}」`);
         return;
       }
+      if (state.selectedStoreName !== found.store_name) {
+        state.manualStorePays = [];
+      }
       state.selectedStoreName = found.store_name;
       if (syncInput) {
         els.storeInput.value = found.store_name;
@@ -1366,9 +1430,9 @@
         .filter(line => line && !emptyWords.includes(line.toLowerCase()));
     }
 
-    function buildCheckoutLinkHtml(commonPays, selectedPay) {
-      const paysToShow = selectedPay
-        ? commonPays.filter(p => normToken(p) === normToken(selectedPay))
+    function buildCheckoutLinkHtml(commonPays, activePaysFilter) {
+      const paysToShow = activePaysFilter && activePaysFilter.length
+        ? commonPays.filter(p => activePaysFilter.some(ap => normToken(ap) === normToken(p)))
         : commonPays;
 
       const rows = paysToShow
@@ -1384,8 +1448,63 @@
       `).join('')}</div>`;
     }
 
+    function renderStorePayPicker(store) {
+      if (!store) {
+        els.storePayPicker.style.display = 'none';
+        els.storePayPicker.innerHTML = '';
+        return;
+      }
+
+      const sheetPaysNorm = (store.supported_pays || []).map(normToken);
+      const selectedCount = state.manualStorePays.length;
+      const statusHint = selectedCount
+        ? `已手動勾選 ${selectedCount} 項（僅計算所選支付）`
+        : '預設全不勾：顯示此通路所有可能回饋方案，點選下方支付可即時過濾';
+
+      els.storePayPicker.style.display = 'block';
+      els.storePayPicker.innerHTML = `
+        <div class="store-pay-picker-header">
+          <span>💳 手動選擇現場可用支付方式（可複選）<span class="meta" style="font-weight:400; margin-left:6px;">${escapeHtml(statusHint)}</span></span>
+          ${selectedCount ? '<button type="button" class="link-clear" id="btnClearManualPays">清除勾選（看全部）</button>' : ''}
+        </div>
+        <div class="store-pay-chips">
+          ${STANDARD_PAYS.map(p => {
+            const isSelected = state.manualStorePays.some(mp => normToken(mp) === normToken(p));
+            const isSheetHint = sheetPaysNorm.includes(normToken(p));
+            const cls = [
+              'pay-chip-btn',
+              isSelected ? 'selected' : '',
+              isSheetHint ? 'sheet-hint' : ''
+            ].filter(Boolean).join(' ');
+            return `<button type="button" class="${cls}" data-manual-pay="${escapeAttr(p)}" title="${isSheetHint ? '試算表原記錄支援此支付' : '點擊加入現場支付'}">${isSelected ? '✓ ' : ''}${escapeHtml(p)}</button>`;
+          }).join('')}
+        </div>
+      `;
+
+      const clearBtn = document.getElementById('btnClearManualPays');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          state.manualStorePays = [];
+          renderResults();
+        });
+      }
+
+      els.storePayPicker.querySelectorAll('.pay-chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pay = btn.getAttribute('data-manual-pay');
+          const exists = state.manualStorePays.some(mp => normToken(mp) === normToken(pay));
+          if (exists) {
+            state.manualStorePays = state.manualStorePays.filter(mp => normToken(mp) !== normToken(pay));
+          } else {
+            state.manualStorePays = [...state.manualStorePays, pay];
+          }
+          renderResults();
+        });
+      });
+    }
+
     function renderResults() {
-      const selectedPay = els.paySelect.value;
+      const topSelectedPay = els.paySelect.value;
       const rawAmount = els.amountInput.value.trim();
       const hasAmount = rawAmount !== '' && Number(rawAmount) > 0;
       const amount = hasAmount ? Math.max(0, Number(rawAmount)) : 0;
@@ -1393,6 +1512,7 @@
 
       if (!store) {
         els.storeSummary.style.display = 'none';
+        els.storePayPicker.style.display = 'none';
         els.resultsContainer.innerHTML = '<div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>';
         return;
       }
@@ -1404,27 +1524,40 @@
           ${store.main_cat ? `<span class="tag">${escapeHtml(store.main_cat)}</span>` : ''}
           ${store.sub_cat ? `<span class="tag">${escapeHtml(store.sub_cat)}</span>` : ''}
         </div>
-        <div>通路支援：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</div>
+        <div>試算表原註記：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</div>
       `;
+
+      renderStorePayPicker(store);
+
+      // 合併手動勾選（優先）與上方單一支付篩選
+      let activePaysFilter = [...state.manualStorePays];
+      if (topSelectedPay) {
+        if (activePaysFilter.length) {
+          activePaysFilter = activePaysFilter.filter(p => normToken(p) === normToken(topSelectedPay));
+        } else {
+          activePaysFilter = [topSelectedPay];
+        }
+      }
 
       const matched = state.schemes
         .filter(sc => matchStoreToScheme(store, sc))
         .map(sc => {
           const schemePays = sc.allowed_pays || [];
-          const storePays = store.supported_pays || [];
 
+          // 方案A：若使用者有手動勾選（或上方選單指定）支付方式，直接以手動勾選集合與方案 allowed_pays 取交集，不受試算表舊欄位限制；
+          // 若預設全不勾，則顯示該方案本身允許的支付方式（無限制時顯示全部標準支付）。
           let commonPays = [];
-          if (storePays.length && schemePays.length) {
-            commonPays = schemePays.filter(p => storePays.some(sp => normToken(sp) === normToken(p)));
-            if (!commonPays.length) return null;
-          } else if (storePays.length) {
-            commonPays = storePays;
-          } else if (schemePays.length) {
-            commonPays = schemePays;
+          if (activePaysFilter.length) {
+            if (schemePays.length) {
+              commonPays = schemePays.filter(p => activePaysFilter.some(ap => normToken(ap) === normToken(p)));
+              if (!commonPays.length) return null;
+            } else {
+              commonPays = [...activePaysFilter];
+            }
+          } else {
+            if (topSelectedPay) return null;
+            commonPays = schemePays.length ? [...schemePays] : [...STANDARD_PAYS];
           }
-
-          const payMatched = !selectedPay || commonPays.some(p => normToken(p) === normToken(selectedPay));
-          if (!payMatched) return null;
 
           const rewardAmt = hasAmount ? Math.floor(amount * (Number(sc.rate) || 0)) : null;
 
@@ -1447,7 +1580,7 @@
         const payText = item.commonPays.join('、');
         const notes = getSheetNoteLines(item);
         const badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
-        const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, selectedPay);
+        const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, activePaysFilter);
 
         const fullNoteText = notes.join(' ');
         const isLongNote = notes.length > 2 || fullNoteText.length > 52;
