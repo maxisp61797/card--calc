@@ -483,6 +483,20 @@
       margin-left: 4px;
     }
 
+    .tag.min-spend-tag {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-weight: 600;
+    }
+
+    .tag.unmet-tag {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-weight: 700;
+    }
+
     .result-card {
       border: 1px solid var(--panel-border);
       border-radius: 10px;
@@ -493,6 +507,12 @@
 
     .result-card.top-pick {
       border: 2px solid var(--primary);
+    }
+
+    .result-card.unmet-spend {
+      opacity: 0.72;
+      background: #f8fafc;
+      border-style: dashed;
     }
 
     .result-header {
@@ -512,6 +532,12 @@
       font-size: 1.15rem;
       font-weight: 700;
       color: var(--success);
+    }
+
+    .result-card.unmet-spend .rate-badge {
+      color: var(--muted);
+      text-decoration: line-through;
+      font-size: 1rem;
     }
 
     .meta {
@@ -752,13 +778,14 @@
     const DEFAULT_PAY_LINKS = [
       { pay_method: 'LINE Pay', linked_source: '永豐 DAWHO 卡', note: '大戶加碼優先；額滿改切台新 Richart 卡' },
       { pay_method: '台新Pay', linked_source: '台新 Richart 卡', note: '超商／指定通路刷台新Pay享 3.8%' },
+      { pay_method: '台新TWQR Pay', linked_source: '台新 Richart 卡', note: '指定通路掃 TWQR 享 3.8%' },
       { pay_method: '悠遊付', linked_source: '台北富邦數位帳戶', note: '直扣富邦帳戶（八廚、台鐵、捷運、YouBike）' },
       { pay_method: '全盈+Pay', linked_source: '玉山大江聯名卡', note: '大江購物中心或全家便利商店使用' },
       { pay_method: '全支付', linked_source: '連結銀行帳戶', note: '全聯福利中心結帳主力' },
-      { pay_method: '街口支付', linked_source: '台新街口聯名卡', note: '超商、全國加油站、電信費繳納' },
-      { pay_method: 'icash Pay', linked_source: '中信 uniopen 聯名卡', note: '7-ELEVEN／康是美單筆滿 199 元享 7%' },
+      { pay_method: '街口支付', linked_source: '台新街口聯名卡', note: '精選通路最高 3.5%（百貨、外送、影城K歌、旅遊交通）、日本 PayPay 綁街口支付' },
+      { pay_method: 'icash Pay', linked_source: '中信 uniopen 聯名卡', note: '統一通路（7-11／萬家福／康是美等）滿 199 元享 7%；非統一合作通路滿 199 元享 5%（含一般 1%＋icash Pay 加碼 4%）' },
       { pay_method: '中油Pay', linked_source: '中信中油聯名卡', note: '先線上儲值再加油最高 6%' },
-      { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡或 / Google 錢包' },
+      { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡或 Google 錢包' },
       { pay_method: '線上刷卡', linked_source: '各方案對應信用卡卡號', note: '網購或線上帳單直接輸入卡號結帳' }
     ];
 
@@ -1421,6 +1448,18 @@
       );
     }
 
+    function calcRewardAmount(amount, rate, roundType) {
+      const raw = amount * rate;
+      const rt = normToken(roundType);
+      if (rt.includes('四捨五入') || rt === 'round') {
+        return Math.round(raw);
+      }
+      if (rt.includes('無條件進位') || rt === 'ceil') {
+        return Math.ceil(raw);
+      }
+      return Math.floor(raw);
+    }
+
     function getSheetNoteLines(item) {
       const emptyWords = ['none', 'null', 'undefined', '無', 'true', 'false', '捨去', '無條件捨去', '四捨五入', '無條件進位'];
       const merged = [item.note, item.group_id].filter(Boolean).join('\n');
@@ -1529,7 +1568,6 @@
 
       renderStorePayPicker(store);
 
-      // 合併手動勾選（優先）與上方單一支付篩選
       let activePaysFilter = [...state.manualStorePays];
       if (topSelectedPay) {
         if (activePaysFilter.length) {
@@ -1544,8 +1582,6 @@
         .map(sc => {
           const schemePays = sc.allowed_pays || [];
 
-          // 方案A：若使用者有手動勾選（或上方選單指定）支付方式，直接以手動勾選集合與方案 allowed_pays 取交集，不受試算表舊欄位限制；
-          // 若預設全不勾，則顯示該方案本身允許的支付方式（無限制時顯示全部標準支付）。
           let commonPays = [];
           if (activePaysFilter.length) {
             if (schemePays.length) {
@@ -1559,28 +1595,59 @@
             commonPays = schemePays.length ? [...schemePays] : [...STANDARD_PAYS];
           }
 
-          const rewardAmt = hasAmount ? Math.floor(amount * (Number(sc.rate) || 0)) : null;
+          const minSpend = Number(sc.min_spend) || 0;
+          const isUnmetSpend = hasAmount && minSpend > 0 && amount < minSpend;
+          const rateNum = Number(sc.rate) || 0;
+          const rewardAmt = hasAmount
+            ? (isUnmetSpend ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
+            : null;
 
           return {
             ...sc,
             commonPays,
+            minSpend,
+            isUnmetSpend,
             rewardAmt
           };
         })
         .filter(Boolean)
-        .sort((a, b) => (b.rate || 0) - (a.rate || 0));
+        .sort((a, b) => {
+          // 達標方案優先於未達低消方案，同組內依回饋率高到低排序
+          if (a.isUnmetSpend !== b.isUnmetSpend) {
+            return a.isUnmetSpend ? 1 : -1;
+          }
+          return (b.rate || 0) - (a.rate || 0);
+        });
 
       if (!matched.length) {
         els.resultsContainer.innerHTML = '<div class="empty">此通路與所選支付條件目前沒有符合的方案。</div>';
         return;
       }
 
-      els.resultsContainer.innerHTML = matched.map((item, idx) => {
+      let validRank = 0;
+      els.resultsContainer.innerHTML = matched.map((item) => {
         const pct = ((Number(item.rate) || 0) * 100).toFixed(2).replace(/\.?0+$/, '');
         const payText = item.commonPays.join('、');
         const notes = getSheetNoteLines(item);
-        const badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
         const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, activePaysFilter);
+
+        let rankPrefix = '';
+        let isTopPick = false;
+        if (!item.isUnmetSpend) {
+          validRank += 1;
+          rankPrefix = `#${validRank} `;
+          isTopPick = validRank === 1;
+        }
+
+        const minSpendBadge = item.minSpend > 0
+          ? (item.isUnmetSpend
+            ? `<span class="tag unmet-tag">⚠️ 未滿門檻 NT$${item.minSpend}</span>`
+            : `<span class="tag min-spend-tag">門檻 NT$${item.minSpend}</span>`)
+          : '';
+
+        const badgeText = item.isUnmetSpend
+          ? `未達門檻（原 ${pct}%）`
+          : (hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`);
 
         const fullNoteText = notes.join(' ');
         const isLongNote = notes.length > 2 || fullNoteText.length > 52;
@@ -1595,11 +1662,17 @@
             </div>`
           : '';
 
+        const cardCls = [
+          'result-card',
+          isTopPick ? 'top-pick' : '',
+          item.isUnmetSpend ? 'unmet-spend' : ''
+        ].filter(Boolean).join(' ');
+
         return `
-          <div class="result-card ${idx === 0 ? 'top-pick' : ''}">
+          <div class="${cardCls}">
             <div class="result-header">
               <div class="scheme-title">
-                #${idx + 1} ${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}
+                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${minSpendBadge}
               </div>
               <div class="rate-badge">${badgeText}</div>
             </div>
