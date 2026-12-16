@@ -417,6 +417,58 @@
       line-height: 1.55;
     }
 
+
+    .tag.custom-store-tag {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-warning {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background: #b45309;
+    }
+
+    .custom-manage-list {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .custom-store-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--panel-border);
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
     .store-summary {
       display: flex;
       flex-wrap: wrap;
@@ -632,7 +684,7 @@
       <h1>💳 信用卡與行動支付回饋試算器</h1>
       <div class="header-actions">
         <span class="status-bar" id="statusText">尚未載入資料</span>
-        <button type="button" class="success-btn" id="btnToggleAdd">＋ 新增通路</button>
+        <button type="button" class="success-btn" id="btnToggleAdd">＋ 新增／管理自訂通路</button>
       </div>
     </header>
 
@@ -645,9 +697,12 @@
     </section>
 
     <section class="panel add-panel" id="addStorePanel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong style="font-size:1.05rem;">➕ 新增通路至 Google 試算表（Stores）</strong>
-        <button type="button" class="secondary" id="btnCloseAdd">關閉</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:1.05rem;" id="addPanelTitle">➕ 新增通路至 Google 試算表（New Stores）</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="secondary btn-sm" id="btnCancelEdit" style="display:none;">取消編輯</button>
+          <button type="button" class="secondary btn-sm" id="btnCloseAdd">關閉</button>
+        </div>
       </div>
 
       <div class="grid-3" style="margin-bottom: 12px;">
@@ -674,9 +729,14 @@
         <div class="pay-check-grid" id="newStorePaysGrid"></div>
       </div>
 
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button type="button" class="success-btn" id="btnSubmitStore">寫入試算表並同步</button>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="success-btn" id="btnSubmitStore">寫入 New Stores 並同步</button>
         <span class="status-bar" id="addStoreStatus"></span>
+      </div>
+
+      <div class="custom-manage-list" id="customManageList">
+        <span class="section-label" id="customManageTitle">📋 已新增至 New Stores 的通路（僅此區可編輯／刪除，主表 Stores 受保護）</span>
+        <div id="customStoresContainer"></div>
       </div>
     </section>
 
@@ -811,6 +871,7 @@
       selectedSubCat: '',
       selectedStoreName: '',
       manualStorePays: [],
+      editingStoreOriginalName: '',
       history: []
     };
 
@@ -834,8 +895,11 @@
       newSubCatCustom: document.getElementById('newSubCatCustom'),
       newStoreName: document.getElementById('newStoreName'),
       newStorePaysGrid: document.getElementById('newStorePaysGrid'),
+      addPanelTitle: document.getElementById('addPanelTitle'),
+      btnCancelEdit: document.getElementById('btnCancelEdit'),
       btnSubmitStore: document.getElementById('btnSubmitStore'),
       addStoreStatus: document.getElementById('addStoreStatus'),
+      customStoresContainer: document.getElementById('customStoresContainer'),
       historyGroup: document.getElementById('historyGroup'),
       historyLabel: document.getElementById('historyLabel'),
       historyRects: document.getElementById('historyRects'),
@@ -981,6 +1045,7 @@
       renderSearchMatches();
       renderHistory();
       populateAddCategorySelects();
+      renderCustomStoresList();
       renderPayLinkBanner();
       renderResults();
     }
@@ -1054,11 +1119,17 @@
         els.addStorePanel.classList.toggle('show');
         if (els.addStorePanel.classList.contains('show')) {
           populateAddCategorySelects();
+          renderCustomStoresList();
         }
       });
 
       els.btnCloseAdd.addEventListener('click', () => {
+        resetAddEditForm();
         els.addStorePanel.classList.remove('show');
+      });
+
+      els.btnCancelEdit.addEventListener('click', () => {
+        resetAddEditForm();
       });
 
       els.newMainCatSelect.addEventListener('change', () => {
@@ -1331,6 +1402,163 @@
       els.newSubCatCustom.style.display = subCats.length ? 'none' : 'block';
     }
 
+    function isCustomNewStore(store) {
+      if (!store) return false;
+      if (store.source_sheet === 'New Stores' || store.is_custom === true) return true;
+      return Number(store.sort_order) >= 100000;
+    }
+
+    function resetAddEditForm() {
+      state.editingStoreOriginalName = '';
+      els.addPanelTitle.textContent = '➕ 新增通路至 Google 試算表（New Stores）';
+      els.btnSubmitStore.textContent = '寫入 New Stores 並同步';
+      els.btnSubmitStore.className = 'success-btn';
+      els.btnCancelEdit.style.display = 'none';
+      els.newStoreName.value = '';
+      els.newStorePaysGrid.querySelectorAll('input').forEach(cb => cb.checked = false);
+      populateAddCategorySelects();
+    }
+
+    function startEditNewStore(storeName) {
+      const target = state.stores.find(s => s.store_name === storeName && isCustomNewStore(s));
+      if (!target) {
+        alert('僅能編輯「New Stores」分頁中的自訂通路，主表 Stores 不可修改。');
+        return;
+      }
+
+      els.addStorePanel.classList.add('show');
+      populateAddCategorySelects();
+
+      state.editingStoreOriginalName = target.store_name;
+      els.addPanelTitle.textContent = `✏️ 編輯自訂通路（New Stores）：${target.store_name}`;
+      els.btnSubmitStore.textContent = '儲存修改並同步';
+      els.btnSubmitStore.className = 'btn-warning';
+      els.btnCancelEdit.style.display = 'inline-block';
+      els.addStoreStatus.textContent = '';
+
+      const mainOpts = Array.from(els.newMainCatSelect.options).map(o => o.value);
+      if (mainOpts.includes(target.main_cat)) {
+        els.newMainCatSelect.value = target.main_cat;
+        els.newMainCatCustom.style.display = 'none';
+      } else {
+        els.newMainCatSelect.value = '__CUSTOM__';
+        els.newMainCatCustom.style.display = 'block';
+        els.newMainCatCustom.value = target.main_cat || '';
+      }
+
+      populateAddSubCategorySelect();
+      const subOpts = Array.from(els.newSubCatSelect.options).map(o => o.value);
+      if (subOpts.includes(target.sub_cat)) {
+        els.newSubCatSelect.value = target.sub_cat;
+        els.newSubCatCustom.style.display = 'none';
+      } else {
+        els.newSubCatSelect.value = '__CUSTOM__';
+        els.newSubCatCustom.style.display = 'block';
+        els.newSubCatCustom.value = target.sub_cat || '';
+      }
+
+      els.newStoreName.value = target.store_name;
+      const paysNorm = (target.supported_pays || []).map(normToken);
+      els.newStorePaysGrid.querySelectorAll('input').forEach(cb => {
+        cb.checked = paysNorm.includes(normToken(cb.value));
+      });
+
+      els.addStorePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function handleDeleteNewStore(storeName) {
+      const target = state.stores.find(s => s.store_name === storeName && isCustomNewStore(s));
+      if (!target) {
+        alert('僅能刪除「New Stores」分頁中的自訂通路，主表 Stores 受保護不可刪除。');
+        return;
+      }
+
+      if (!confirm(`確定要從「New Stores」刪除自訂通路「${storeName}」嗎？`)) {
+        return;
+      }
+
+      const url = els.gasUrl.value.trim();
+      if (!url) {
+        alert('請先在上方填入 Google Apps Script Web App 網址');
+        return;
+      }
+
+      startProgress(`正在從 New Stores 刪除「${storeName}」...`);
+      els.addStoreStatus.textContent = '刪除中...';
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'deleteStore',
+            store_name: storeName
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '刪除失敗');
+
+        if (state.selectedStoreName === storeName) {
+          state.selectedStoreName = '';
+          state.manualStorePays = [];
+          els.storeInput.value = '';
+        }
+        if (state.editingStoreOriginalName === storeName) {
+          resetAddEditForm();
+        }
+        state.history = state.history.filter(x => x !== storeName);
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+
+        const nextStores = json.data && json.data.stores ? json.data.stores : state.stores.filter(s => !(s.store_name === storeName && isCustomNewStore(s)));
+        const nextSchemes = json.data && json.data.schemes ? json.data.schemes : state.schemes;
+        const nextPayLinks = json.data && json.data.pay_links && json.data.pay_links.length
+          ? json.data.pay_links
+          : state.payLinks;
+
+        saveCache(nextStores, nextSchemes, nextPayLinks);
+        applyDataset(nextStores, nextSchemes, nextPayLinks, false);
+
+        finishProgress('已從 New Stores 刪除並完成同步');
+        els.addStoreStatus.textContent = `🗑️ ${json.message || '已刪除通路：' + storeName}`;
+        els.statusText.textContent = `已同步 ${state.stores.length} 個通路 / ${state.schemes.length} 個方案`;
+      } catch (err) {
+        hideProgress();
+        els.addStoreStatus.textContent = `❌ ${err.message}`;
+        alert(`刪除失敗：${err.message}`);
+      }
+    }
+
+    function renderCustomStoresList() {
+      if (!els.customStoresContainer) return;
+      const customList = state.stores.filter(isCustomNewStore);
+      if (!customList.length) {
+        els.customStoresContainer.innerHTML = '<div class="meta">目前 New Stores 分頁尚無自訂通路。</div>';
+        return;
+      }
+
+      els.customStoresContainer.innerHTML = customList.map(st => `
+        <div class="custom-store-item">
+          <div>
+            <strong>${escapeHtml(st.store_name)}</strong>
+            <span class="tag">${escapeHtml(st.main_cat)}</span>
+            <span class="tag">${escapeHtml(st.sub_cat)}</span>
+            <span class="meta" style="margin-left:6px;">${st.supported_pays && st.supported_pays.length ? escapeHtml(st.supported_pays.join('、')) : '未註明支付'}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-warning btn-sm" data-edit-custom="${escapeAttr(st.store_name)}">編輯</button>
+            <button type="button" class="btn-danger btn-sm" data-del-custom="${escapeAttr(st.store_name)}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      els.customStoresContainer.querySelectorAll('[data-edit-custom]').forEach(btn => {
+        btn.addEventListener('click', () => startEditNewStore(btn.getAttribute('data-edit-custom')));
+      });
+      els.customStoresContainer.querySelectorAll('[data-del-custom]').forEach(btn => {
+        btn.addEventListener('click', () => handleDeleteNewStore(btn.getAttribute('data-del-custom')));
+      });
+    }
+
     async function handleAddStoreSubmit() {
       const url = els.gasUrl.value.trim();
       if (!url) {
@@ -1354,24 +1582,47 @@
         return;
       }
 
+      const isEdit = Boolean(state.editingStoreOriginalName);
+      const oldName = state.editingStoreOriginalName;
+
       els.btnSubmitStore.disabled = true;
-      els.addStoreStatus.textContent = '寫入試算表中...';
-      startProgress('正在寫入新通路並更新清單...');
+      els.addStoreStatus.textContent = isEdit ? '更新 New Stores 中...' : '寫入 New Stores 中...';
+      startProgress(isEdit ? '正在更新自訂通路並同步清單...' : '正在寫入新通路並更新清單...');
 
       try {
+        const payload = isEdit
+          ? {
+              action: 'updateStore',
+              original_store_name: oldName,
+              main_cat: mainCat,
+              sub_cat: subCat,
+              store_name: storeName,
+              supported_pays: checkedPays
+            }
+          : {
+              action: 'addStore',
+              main_cat: mainCat,
+              sub_cat: subCat,
+              store_name: storeName,
+              supported_pays: checkedPays
+            };
+
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'addStore',
-            main_cat: mainCat,
-            sub_cat: subCat,
-            store_name: storeName,
-            supported_pays: checkedPays
-          })
+          body: JSON.stringify(payload)
         });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || '寫入失敗');
+        if (!json.ok) throw new Error(json.error || (isEdit ? '更新失敗' : '寫入失敗'));
+
+        if (isEdit) {
+          if (state.selectedStoreName === oldName) {
+            state.selectedStoreName = storeName;
+            els.storeInput.value = storeName;
+          }
+          state.history = state.history.map(x => (x === oldName ? storeName : x));
+          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+        }
 
         const nextStores = json.data && json.data.stores ? json.data.stores : state.stores;
         const nextSchemes = json.data && json.data.schemes ? json.data.schemes : state.schemes;
@@ -1379,12 +1630,11 @@
           ? json.data.pay_links
           : state.payLinks;
         saveCache(nextStores, nextSchemes, nextPayLinks);
+        resetAddEditForm();
         applyDataset(nextStores, nextSchemes, nextPayLinks, false);
 
-        finishProgress('新通路已寫入並同步完成');
+        finishProgress(isEdit ? '自訂通路已更新並同步完成' : '新通路已寫入並同步完成');
         els.addStoreStatus.textContent = `✅ ${json.message}`;
-        els.newStoreName.value = '';
-        els.newStorePaysGrid.querySelectorAll('input').forEach(cb => cb.checked = false);
         els.statusText.textContent = `已同步 ${state.stores.length} 個通路 / ${state.schemes.length} 個方案`;
       } catch (err) {
         hideProgress();
@@ -1609,15 +1859,30 @@
         return;
       }
 
+      const isCustom = isCustomNewStore(store);
       els.storeSummary.style.display = 'flex';
       els.storeSummary.innerHTML = `
         <div>
           <strong>${escapeHtml(store.store_name)}</strong>
+          ${isCustom ? '<span class="tag custom-store-tag">New Stores 自訂</span>' : ''}
           ${store.main_cat ? `<span class="tag">${escapeHtml(store.main_cat)}</span>` : ''}
           ${store.sub_cat ? `<span class="tag">${escapeHtml(store.sub_cat)}</span>` : ''}
         </div>
-        <div>試算表原註記：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span>試算表原註記：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</span>
+          ${isCustom ? `
+            <button type="button" class="btn-warning btn-sm" id="btnQuickEditStore">編輯</button>
+            <button type="button" class="btn-danger btn-sm" id="btnQuickDeleteStore">刪除</button>
+          ` : ''}
+        </div>
       `;
+
+      if (isCustom) {
+        const qEdit = document.getElementById('btnQuickEditStore');
+        const qDel = document.getElementById('btnQuickDeleteStore');
+        if (qEdit) qEdit.addEventListener('click', () => startEditNewStore(store.store_name));
+        if (qDel) qDel.addEventListener('click', () => handleDeleteNewStore(store.store_name));
+      }
 
       renderLocationWarning(store);
       renderStorePayPicker(store);
