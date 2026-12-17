@@ -580,6 +580,55 @@
       font-weight: 600;
     }
 
+
+    .tag.date-range-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      font-weight: 600;
+    }
+
+    .tag.expiring-soon-tag {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+    }
+
+    .tag.expired-tag {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+    }
+
+    .tag.upcoming-tag {
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+      font-weight: 700;
+    }
+
+    .result-card.expired-scheme {
+      opacity: 0.58;
+      background: #f8fafc;
+      border-style: dashed;
+    }
+
+    .result-card.expired-scheme .rate-badge {
+      color: var(--muted);
+      text-decoration: line-through;
+      font-size: 1rem;
+    }
+
+    .expired-toggle-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
     .tag.unmet-tag {
       background: #fee2e2;
       color: #b91c1c;
@@ -901,6 +950,7 @@
       manualStorePays: [],
       editingStoreOriginalName: '',
       searchExpanded: false,
+      showExpiredSchemes: false,
       history: []
     };
 
@@ -1900,6 +1950,75 @@
       });
     }
 
+    function parseSchemeDate(val, isEndOfDay) {
+      if (!val) return null;
+      const raw = String(val).trim();
+      if (!raw) return null;
+      const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        const y = Number(m[1]);
+        const mo = Number(m[2]) - 1;
+        const d = Number(m[3]);
+        return isEndOfDay ? new Date(y, mo, d, 23, 59, 59, 999) : new Date(y, mo, d, 0, 0, 0, 0);
+      }
+      const parsed = new Date(raw);
+      if (isNaN(parsed.getTime())) return null;
+      if (isEndOfDay) {
+        parsed.setHours(23, 59, 59, 999);
+      } else {
+        parsed.setHours(0, 0, 0, 0);
+      }
+      return parsed;
+    }
+
+    function formatShortDate(val) {
+      if (!val) return '';
+      const raw = String(val).trim();
+      const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        return `${m[1]}/${String(m[2]).padStart(2, '0')}/${String(m[3]).padStart(2, '0')}`;
+      }
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return raw;
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function evaluateSchemeValidity(scheme) {
+      const fromRaw = scheme.valid_from || '';
+      const toRaw = scheme.valid_to || '';
+      const startDt = parseSchemeDate(fromRaw, false);
+      const endDt = parseSchemeDate(toRaw, true);
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+
+      const fromStr = formatShortDate(fromRaw);
+      const toStr = formatShortDate(toRaw);
+      let rangeLabel = '';
+      if (fromStr && toStr) {
+        rangeLabel = `${fromStr} ~ ${toStr}`;
+      } else if (fromStr) {
+        rangeLabel = `${fromStr} 起`;
+      } else if (toStr) {
+        rangeLabel = `至 ${toStr} 止`;
+      }
+
+      let status = 'active';
+      let daysLeft = null;
+      if (startDt && now < startDt) {
+        status = 'upcoming';
+      } else if (endDt && now > endDt) {
+        status = 'expired';
+      } else if (endDt) {
+        const diffMs = endDt.getTime() - todayStart.getTime();
+        daysLeft = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        if (daysLeft <= 14) {
+          status = 'expiring_soon';
+        }
+      }
+
+      return { status, rangeLabel, daysLeft };
+    }
+
     function renderResults() {
       const topSelectedPay = els.paySelect.value;
       const rawAmount = els.amountInput.value.trim();
@@ -1952,7 +2071,7 @@
         }
       }
 
-      const matched = state.schemes
+      const allMatched = state.schemes
         .filter(sc => matchStoreToScheme(store, sc))
         .map(sc => {
           const schemePays = sc.allowed_pays || [];
@@ -1970,16 +2089,25 @@
             commonPays = schemePays.length ? [...schemePays] : [...STANDARD_PAYS];
           }
 
+          const validity = evaluateSchemeValidity(sc);
+          const isExpired = validity.status === 'expired';
+          const isUpcoming = validity.status === 'upcoming';
+          const isInactiveDate = isExpired || isUpcoming;
+
           const minSpend = Number(sc.min_spend) || 0;
           const isUnmetSpend = hasAmount && minSpend > 0 && amount < minSpend;
           const rateNum = Number(sc.rate) || 0;
           const rewardAmt = hasAmount
-            ? (isUnmetSpend ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
+            ? ((isUnmetSpend || isInactiveDate) ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
             : null;
 
           return {
             ...sc,
             commonPays,
+            validity,
+            isExpired,
+            isUpcoming,
+            isInactiveDate,
             minSpend,
             isUnmetSpend,
             rewardAmt
@@ -1987,20 +2115,43 @@
         })
         .filter(Boolean)
         .sort((a, b) => {
-          // 達標方案優先於未達低消方案，同組內依回饋率高到低排序
-          if (a.isUnmetSpend !== b.isUnmetSpend) {
-            return a.isUnmetSpend ? 1 : -1;
-          }
+          if (a.isExpired !== b.isExpired) return a.isExpired ? 1 : -1;
+          if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? 1 : -1;
+          if (a.isUnmetSpend !== b.isUnmetSpend) return a.isUnmetSpend ? 1 : -1;
           return (b.rate || 0) - (a.rate || 0);
         });
 
-      if (!matched.length) {
+      const expiredCount = allMatched.filter(x => x.isExpired).length;
+      const visibleMatched = state.showExpiredSchemes
+        ? allMatched
+        : allMatched.filter(x => !x.isExpired);
+
+      if (!allMatched.length) {
         els.resultsContainer.innerHTML = '<div class="empty">此通路與所選支付條件目前沒有符合的方案。</div>';
         return;
       }
 
+      const expiredToggleHtml = expiredCount > 0
+        ? `<div class="expired-toggle-bar">
+            <span class="meta" style="margin:0;">另有 ${expiredCount} 筆已過期方案</span>
+            <button type="button" class="btn-expand-toggle" id="btnToggleExpired">${state.showExpiredSchemes ? '隱藏已過期方案 ▴' : '顯示已過期方案 ▾'}</button>
+          </div>`
+        : '';
+
+      if (!visibleMatched.length) {
+        els.resultsContainer.innerHTML = expiredToggleHtml + '<div class="empty">目前有效期間內沒有符合的方案（可點上方按鈕查看已過期方案）。</div>';
+        const btnExp = document.getElementById('btnToggleExpired');
+        if (btnExp) {
+          btnExp.addEventListener('click', () => {
+            state.showExpiredSchemes = !state.showExpiredSchemes;
+            renderResults();
+          });
+        }
+        return;
+      }
+
       let validRank = 0;
-      els.resultsContainer.innerHTML = matched.map((item) => {
+      const cardsHtml = visibleMatched.map((item) => {
         const pct = ((Number(item.rate) || 0) * 100).toFixed(2).replace(/\.?0+$/, '');
         const payText = item.commonPays.join('、');
         const notes = getSheetNoteLines(item);
@@ -2008,7 +2159,7 @@
 
         let rankPrefix = '';
         let isTopPick = false;
-        if (!item.isUnmetSpend) {
+        if (!item.isUnmetSpend && !item.isInactiveDate) {
           validRank += 1;
           rankPrefix = `#${validRank} `;
           isTopPick = validRank === 1;
@@ -2020,9 +2171,28 @@
             : `<span class="tag min-spend-tag">門檻 NT$${item.minSpend}</span>`)
           : '';
 
-        const badgeText = item.isUnmetSpend
-          ? `未達門檻（原 ${pct}%）`
-          : (hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`);
+        let dateBadge = '';
+        if (item.validity.status === 'expired') {
+          dateBadge = `<span class="tag expired-tag">已過期（${escapeHtml(item.validity.rangeLabel)}）</span>`;
+        } else if (item.validity.status === 'upcoming') {
+          dateBadge = `<span class="tag upcoming-tag">尚未開始（${escapeHtml(item.validity.rangeLabel)}）</span>`;
+        } else if (item.validity.status === 'expiring_soon') {
+          const leftTxt = item.validity.daysLeft === 0 ? '今日到期' : `剩 ${item.validity.daysLeft} 天`;
+          dateBadge = `<span class="tag expiring-soon-tag">⏳ ${leftTxt}（${escapeHtml(item.validity.rangeLabel)}）</span>`;
+        } else if (item.validity.rangeLabel) {
+          dateBadge = `<span class="tag date-range-tag">📅 ${escapeHtml(item.validity.rangeLabel)}</span>`;
+        }
+
+        let badgeText = '';
+        if (item.isExpired) {
+          badgeText = `已過期（原 ${pct}%）`;
+        } else if (item.isUpcoming) {
+          badgeText = `尚未開始（${pct}%）`;
+        } else if (item.isUnmetSpend) {
+          badgeText = `未達門檻（原 ${pct}%）`;
+        } else {
+          badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
+        }
 
         const fullNoteText = notes.join(' ');
         const isLongNote = notes.length > 2 || fullNoteText.length > 52;
@@ -2040,14 +2210,15 @@
         const cardCls = [
           'result-card',
           isTopPick ? 'top-pick' : '',
-          item.isUnmetSpend ? 'unmet-spend' : ''
+          item.isUnmetSpend ? 'unmet-spend' : '',
+          item.isExpired ? 'expired-scheme' : ''
         ].filter(Boolean).join(' ');
 
         return `
           <div class="${cardCls}">
             <div class="result-header">
               <div class="scheme-title">
-                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${minSpendBadge}
+                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${minSpendBadge}${dateBadge}
               </div>
               <div class="rate-badge">${badgeText}</div>
             </div>
@@ -2057,6 +2228,15 @@
           </div>
         `;
       }).join('');
+
+      els.resultsContainer.innerHTML = expiredToggleHtml + cardsHtml;
+      const btnExp = document.getElementById('btnToggleExpired');
+      if (btnExp) {
+        btnExp.addEventListener('click', () => {
+          state.showExpiredSchemes = !state.showExpiredSchemes;
+          renderResults();
+        });
+      }
     }
 
     function escapeHtml(str) {
