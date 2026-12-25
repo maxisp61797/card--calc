@@ -621,8 +621,13 @@
       </div>
 
       <div style="margin-bottom: 14px;">
-        <span class="section-label">支援支付方式（已排除 Apple Pay）</span>
+        <span class="section-label">支援支付方式（可自訂新增）</span>
         <div class="pay-check-grid" id="newStorePaysGrid"></div>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="customPayInput" placeholder="新增自定義支付（如：台灣Pay、Pi拍錢包）" style="max-width:280px; padding:7px 10px; font-size:0.88rem;" />
+          <button type="button" class="secondary btn-sm" id="btnAddCustomPay">＋ 新增支付方式</button>
+        </div>
+        <div id="customPaysList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
       </div>
 
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -681,7 +686,7 @@
 
       <div class="grid-3" style="margin-bottom: 14px;">
         <div>
-          <label for="paySelect">支付方式篩選（已排除 Apple Pay）</label>
+          <label for="paySelect">支付方式篩選</label>
           <select id="paySelect">
             <option value="">全部支付方式</option>
           </select>
@@ -731,10 +736,14 @@
     const STORAGE_KEY_URL = 'CARD_CALC_GAS_URL_V1';
     const STORAGE_KEY_HISTORY = 'CARD_CALC_SEARCH_HISTORY_V1';
     const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
+    const STORAGE_KEY_CUSTOM_PAYS = 'CARD_CALC_CUSTOM_PAYS_V1';
     const MAX_HISTORY = 20;
 
     const STANDARD_PAYS = [
       '實體刷卡',
+      'Apple Pay',
+      'Google Pay',
+      'Samsung Pay',
       '線上刷卡',
       'LINE Pay',
       '街口支付',
@@ -758,7 +767,10 @@
       { pay_method: '街口支付', linked_source: '台新街口聯名卡', note: '精選通路最高 3.5%（百貨、外送、影城K歌、旅遊交通）、日本 PayPay 綁街口支付' },
       { pay_method: 'icash Pay', linked_source: '中信 uniopen 聯名卡', note: '統一通路（7-11／萬家福／康是美等）滿 199 元享 7%；非統一合作通路滿 199 元享 5%（含一般 1%＋icash Pay 加碼 4%）' },
       { pay_method: '中油Pay', linked_source: '中信中油聯名卡', note: '先線上儲值再加油最高 6%' },
-      { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡或 Google 錢包' },
+      { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡' },
+      { pay_method: 'Apple Pay', linked_source: '各方案對應信用卡（視同實體刷卡）', note: '多數銀行視同實體感應刷卡；部分通路／專案仍依銀行公告為準' },
+      { pay_method: 'Google Pay', linked_source: '各方案對應信用卡（視同實體刷卡）', note: '多數銀行視同實體感應刷卡；部分通路／專案仍依銀行公告為準' },
+      { pay_method: 'Samsung Pay', linked_source: '各方案對應信用卡（視同實體刷卡）', note: '多數銀行視同實體感應刷卡；部分通路／專案仍依銀行公告為準' },
       { pay_method: '線上刷卡', linked_source: '各方案對應信用卡卡號', note: '網購或線上帳單直接輸入卡號結帳' }
     ];
 
@@ -773,6 +785,7 @@
       editingStoreOriginalName: '',
       searchExpanded: false,
       showExpiredSchemes: false,
+      customPays: [],
       history: []
     };
 
@@ -796,6 +809,9 @@
       newSubCatCustom: document.getElementById('newSubCatCustom'),
       newStoreName: document.getElementById('newStoreName'),
       newStorePaysGrid: document.getElementById('newStorePaysGrid'),
+      customPayInput: document.getElementById('customPayInput'),
+      btnAddCustomPay: document.getElementById('btnAddCustomPay'),
+      customPaysList: document.getElementById('customPaysList'),
       addPanelTitle: document.getElementById('addPanelTitle'),
       btnCancelEdit: document.getElementById('btnCancelEdit'),
       btnSubmitStore: document.getElementById('btnSubmitStore'),
@@ -828,11 +844,65 @@
       resultsContainer: document.getElementById('resultsContainer')
     };
 
+    function getAllPayMethods() {
+      const merged = [...STANDARD_PAYS];
+      state.customPays.forEach(p => {
+        if (p && !merged.some(m => normToken(m) === normToken(p))) {
+          merged.push(p);
+        }
+      });
+      return merged;
+    }
+
+    function loadCustomPays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_PAYS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        state.customPays = Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+      } catch (e) {
+        state.customPays = [];
+      }
+    }
+
+    function saveCustomPays() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_PAYS, JSON.stringify(state.customPays));
+      } catch (e) {}
+    }
+
+    function renderCustomPaysTags() {
+      if (!els.customPaysList) return;
+      if (!state.customPays.length) {
+        els.customPaysList.innerHTML = '';
+        return;
+      }
+      els.customPaysList.innerHTML = state.customPays.map(p => `
+        <span class="tag" style="display:inline-flex; align-items:center; gap:4px; background:#e0e7ff; color:#3730a3; padding:3px 8px;">
+          ${escapeHtml(p)}
+          <button type="button" data-del-custom-pay="${escapeAttr(p)}" style="background:none; color:#4338ca; padding:0 2px; font-size:0.85rem; line-height:1;" title="移除此自定義支付">×</button>
+        </span>
+      `).join('');
+      els.customPaysList.querySelectorAll('[data-del-custom-pay]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-del-custom-pay');
+          state.customPays = state.customPays.filter(x => x !== target);
+          state.manualStorePays = state.manualStorePays.filter(x => x !== target);
+          saveCustomPays();
+          populatePayOptions();
+          renderNewStorePaysCheckboxes();
+          renderCustomPaysTags();
+          renderResults();
+        });
+      });
+    }
+
     function init() {
       loadHistory();
+      loadCustomPays();
       renderHistory();
       populatePayOptions();
       renderNewStorePaysCheckboxes();
+      renderCustomPaysTags();
       syncStoreClearButton();
       renderPayLinkBanner();
       bindEvents();
@@ -955,7 +1025,7 @@
     function populatePayOptions() {
       const current = els.paySelect.value;
       els.paySelect.innerHTML = '<option value="">全部支付方式</option>';
-      STANDARD_PAYS.forEach(p => {
+      getAllPayMethods().forEach(p => {
         const opt = document.createElement('option');
         opt.value = p;
         opt.textContent = p;
@@ -965,7 +1035,7 @@
     }
 
     function renderNewStorePaysCheckboxes() {
-      els.newStorePaysGrid.innerHTML = STANDARD_PAYS.map(p => `
+      els.newStorePaysGrid.innerHTML = getAllPayMethods().map(p => `
         <label class="pay-check-item">
           <input type="checkbox" value="${escapeAttr(p)}" />
           <span>${escapeHtml(p)}</span>
@@ -1046,6 +1116,35 @@
       });
 
       els.btnSubmitStore.addEventListener('click', handleAddStoreSubmit);
+
+      if (els.btnAddCustomPay) {
+        const handleAddCustomPay = () => {
+          const name = (els.customPayInput.value || '').trim();
+          if (!name) return;
+          if (getAllPayMethods().some(p => normToken(p) === normToken(name))) {
+            alert('支付方式「' + name + '」已存在');
+            return;
+          }
+          state.customPays.push(name);
+          saveCustomPays();
+          els.customPayInput.value = '';
+          const prevChecked = Array.from(els.newStorePaysGrid.querySelectorAll('input:checked')).map(cb => cb.value);
+          populatePayOptions();
+          renderNewStorePaysCheckboxes();
+          renderCustomPaysTags();
+          els.newStorePaysGrid.querySelectorAll('input').forEach(cb => {
+            if (prevChecked.includes(cb.value) || cb.value === name) cb.checked = true;
+          });
+          renderResults();
+        };
+        els.btnAddCustomPay.addEventListener('click', handleAddCustomPay);
+        els.customPayInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddCustomPay();
+          }
+        });
+      }
 
       els.btnClearHistory.addEventListener('click', () => {
         state.history = [];
@@ -1716,7 +1815,7 @@
           ${selectedCount ? '<button type="button" class="link-clear" id="btnClearManualPays">清除勾選（看全部）</button>' : ''}
         </div>
         <div class="store-pay-chips">
-          ${STANDARD_PAYS.map(p => {
+          ${getAllPayMethods().map(p => {
             const isSelected = state.manualStorePays.some(mp => normToken(mp) === normToken(p));
             const isSheetHint = sheetPaysNorm.includes(normToken(p));
             const cls = [
@@ -1861,7 +1960,11 @@
       const allMatched = state.schemes
         .filter(sc => matchStoreToScheme(store, sc))
         .map(sc => {
-          const schemePays = sc.allowed_pays || [];
+          const rawSchemePays = sc.allowed_pays || [];
+          const hasPhysicalCard = rawSchemePays.some(p => normToken(p) === normToken('實體刷卡'));
+          const schemePays = hasPhysicalCard
+            ? [...new Set([...rawSchemePays, 'Apple Pay', 'Google Pay', 'Samsung Pay'])]
+            : rawSchemePays;
           let commonPays = [];
           if (activePaysFilter.length) {
             if (schemePays.length) {
@@ -1872,7 +1975,7 @@
             }
           } else {
             if (topSelectedPay) return null;
-            commonPays = schemePays.length ? [...schemePays] : [...STANDARD_PAYS];
+            commonPays = schemePays.length ? [...schemePays] : getAllPayMethods();
           }
 
           const validity = evaluateSchemeValidity(sc);
