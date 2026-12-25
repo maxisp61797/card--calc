@@ -740,7 +740,7 @@
     const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
     const MAX_HISTORY = 20;
 
-    const NFC_PAYS = ['googlepay', 'samsungpay'];
+    const NFC_PAYS = ['applepay', 'googlepay', 'samsungpay'];
 
     const DEFAULT_PAY_LINKS = [
       { pay_method: 'LINE Pay', linked_source: '永豐 DAWHO 卡', note: '大戶加碼優先；額滿改切台新 Richart 卡' },
@@ -754,6 +754,7 @@
       { pay_method: '中油Pay', linked_source: '中信中油聯名卡', note: '先線上儲值再加油最高 6%' },
       { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡或感應行動錢包' },
       { pay_method: '線上刷卡', linked_source: '各方案對應信用卡卡號', note: '網購或線上帳單直接輸入卡號結帳' },
+      { pay_method: 'Apple Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Apple Pay）' },
       { pay_method: 'Google Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Google Pay）' },
       { pay_method: 'Samsung Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Samsung Pay）' }
     ];
@@ -826,9 +827,7 @@
     };
 
     function getActivePaysList() {
-      const sourceList = (Array.isArray(state.customPays) && state.customPays.length)
-        ? state.customPays
-        : state.payLinks.map(pl => pl.pay_method);
+      const sourceList = Array.isArray(state.customPays) ? state.customPays : [];
       const merged = [];
       const seen = new Set();
       sourceList.forEach(p => {
