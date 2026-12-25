@@ -883,9 +883,8 @@
         </span>
       `).join('');
       els.customPaysList.querySelectorAll('[data-del-custom-pay]').forEach(btn => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-del-custom-pay');
-          if (!confirm('確定要刪除自定義支付「' + target + '」並同步至試算表？')) return;
           state.customPays = state.customPays.filter(x => x !== target);
           state.manualStorePays = state.manualStorePays.filter(x => x !== target);
           saveCustomPays();
@@ -893,28 +892,6 @@
           renderNewStorePaysCheckboxes();
           renderCustomPaysTags();
           renderResults();
-
-          const url = els.gasUrl.value.trim();
-          if (url) {
-            try {
-              const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'deleteCustomPay', pay_method: target })
-              });
-              const json = await res.json();
-              if (json.ok && json.data && Array.isArray(json.data.custom_pays)) {
-                state.customPays = json.data.custom_pays;
-                saveCustomPays();
-                populatePayOptions();
-                renderNewStorePaysCheckboxes();
-                renderCustomPaysTags();
-                renderResults();
-              }
-            } catch (e) {
-              console.warn('刪除自定義支付同步失敗:', e);
-            }
-          }
         });
       });
     }
@@ -937,7 +914,7 @@
 
       const cached = loadCache();
       if (cached && Array.isArray(cached.stores) && cached.stores.length) {
-        applyDataset(cached.stores, cached.schemes || [], cached.payLinks || DEFAULT_PAY_LINKS, true, cached.customPays);
+        applyDataset(cached.stores, cached.schemes || [], cached.payLinks || DEFAULT_PAY_LINKS, true);
         els.statusText.textContent = `已載入快取（${state.stores.length} 通路 / ${state.schemes.length} 方案），背景同步中...`;
       }
 
@@ -1009,29 +986,21 @@
       }
     }
 
-    function saveCache(stores, schemes, payLinks, customPays) {
+    function saveCache(stores, schemes, payLinks) {
       try {
         localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify({
           stores,
           schemes,
           payLinks,
-          customPays: Array.isArray(customPays) ? customPays : state.customPays,
           savedAt: Date.now()
         }));
       } catch (e) {}
     }
 
-    function applyDataset(stores, schemes, payLinks, resetSelection, customPays) {
+    function applyDataset(stores, schemes, payLinks, resetSelection) {
       state.stores = Array.isArray(stores) ? stores : [];
       state.schemes = Array.isArray(schemes) ? schemes : [];
       state.payLinks = Array.isArray(payLinks) && payLinks.length ? payLinks : [...DEFAULT_PAY_LINKS];
-      if (Array.isArray(customPays)) {
-        state.customPays = customPays.filter(Boolean);
-        saveCustomPays();
-        populatePayOptions();
-        renderNewStorePaysCheckboxes();
-        renderCustomPaysTags();
-      }
 
       if (resetSelection) {
         state.selectedMainCat = '';
@@ -1149,7 +1118,7 @@
       els.btnSubmitStore.addEventListener('click', handleAddStoreSubmit);
 
       if (els.btnAddCustomPay) {
-        const handleAddCustomPay = async () => {
+        const handleAddCustomPay = () => {
           const name = (els.customPayInput.value || '').trim();
           if (!name) return;
           if (getAllPayMethods().some(p => normToken(p) === normToken(name))) {
@@ -1167,28 +1136,6 @@
             if (prevChecked.includes(cb.value) || cb.value === name) cb.checked = true;
           });
           renderResults();
-
-          const url = els.gasUrl.value.trim();
-          if (url) {
-            try {
-              const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'addCustomPay', pay_method: name })
-              });
-              const json = await res.json();
-              if (json.ok && json.data && Array.isArray(json.data.custom_pays)) {
-                state.customPays = json.data.custom_pays;
-                saveCustomPays();
-                populatePayOptions();
-                renderNewStorePaysCheckboxes();
-                renderCustomPaysTags();
-                renderResults();
-              }
-            } catch (e) {
-              console.warn('新增自定義支付同步失敗:', e);
-            }
-          }
         };
         els.btnAddCustomPay.addEventListener('click', handleAddCustomPay);
         els.customPayInput.addEventListener('keydown', (e) => {
@@ -1263,12 +1210,9 @@
         const payLinks = Array.isArray(json.data.pay_links) && json.data.pay_links.length
           ? json.data.pay_links
           : [...DEFAULT_PAY_LINKS];
-        const customPays = Array.isArray(json.data.custom_pays)
-          ? json.data.custom_pays
-          : state.customPays;
 
-        saveCache(stores, schemes, payLinks, customPays);
-        applyDataset(stores, schemes, payLinks, !silentIfCached, customPays);
+        saveCache(stores, schemes, payLinks);
+        applyDataset(stores, schemes, payLinks, !silentIfCached);
 
         if (!silentIfCached) {
           finishProgress('通路與方案加載完成');
