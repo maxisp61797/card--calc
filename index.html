@@ -240,6 +240,9 @@
 </div>
 
 <script>
+// 若部署在 GitHub Pages 或本機，請填入 GAS Web App /exec 網址；若在 GAS 內嵌可留空改用 google.script.run 備援
+const API_URL = '';
+
 const STATE = {
   stores: [],
   newStores: [],
@@ -250,7 +253,7 @@ const STATE = {
   history: JSON.parse(localStorage.getItem('cc_calc_history_v1') || '[]')
 };
 
-const isGasEnv = (typeof google !== 'undefined' && google.script && google.script.run);
+const hasGasRun = () => (typeof google !== 'undefined' && google.script && google.script.run);
 
 function setStatus(text, type) {
   const el = document.getElementById('statusPill');
@@ -258,46 +261,69 @@ function setStatus(text, type) {
   el.className = 'status-pill' + (type ? ' ' + type : '');
 }
 
-function callBackend(fnName, arg, onOk, onErr) {
-  if (isGasEnv) {
-    let runner = google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr || (e => setStatus('錯誤: ' + e.message, 'err')));
-    if (arg === undefined) runner[fnName]();
-    else runner[fnName](arg);
-  } else {
-    if (fnName === 'getAllData') {
-      fetch('?action=getAll&includeInactive=' + (arg ? 'true' : 'false'))
-        .then(r => r.json()).then(onOk).catch(onErr || (e => setStatus('讀取失敗', 'err')));
-    } else {
-      fetch('', {
-        method: 'POST',
-        body: JSON.stringify({ action: fnName, payload: arg, pay_method: arg, store: arg })
-      }).then(r => r.json()).then(onOk).catch(onErr || (e => setStatus('寫入失敗', 'err')));
-    }
+function apiGetAll(includeInactive) {
+  const q = 'action=getAll&includeInactive=' + (includeInactive ? 'true' : 'false');
+  if (API_URL) {
+    return fetch(`${API_URL}${API_URL.includes('?') ? '&' : '?'}${q}`).then(r => r.json());
   }
+  if (hasGasRun()) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(res => resolve(res && res.ok ? res : { ok: false, error: '回傳格式異常' }))
+        .withFailureHandler(reject)
+        .getAllData(includeInactive);
+    });
+  }
+  return fetch(`?${q}`).then(r => r.json());
+}
+
+function apiPost(bodyObj) {
+  if (API_URL) {
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(bodyObj)
+    }).then(r => r.json());
+  }
+  if (hasGasRun()) {
+    const { action, payload, store, pay_method } = bodyObj;
+    return new Promise((resolve, reject) => {
+      const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      if (action === 'addNewStore') runner.addNewStore(payload);
+      else if (action === 'updateNewStore') runner.updateNewStore(payload);
+      else if (action === 'deleteNewStore') runner.deleteNewStore(store);
+      else if (action === 'addCustomPay') runner.addCustomPay(pay_method);
+      else if (action === 'deleteCustomPay') runner.deleteCustomPay(pay_method);
+      else reject(new Error('未知 action: ' + action));
+    });
+  }
+  return Promise.resolve({ ok: false, error: '未設定 API_URL 且不在 GAS 環境' });
 }
 
 function loadData() {
   const includeInactive = document.getElementById('showInactiveChk').checked;
   setStatus('讀取中...', '');
-  callBackend('getAllData', includeInactive, res => {
-    if (!res || !res.ok) {
-      setStatus('讀取失敗', 'err');
-      return;
-    }
-    const d = res.data;
-    STATE.stores = d.stores || [];
-    STATE.newStores = d.newStores || [];
-    STATE.schemes = d.schemes || [];
-    STATE.customPays = d.customPays || [];
-    STATE.payLinks = d.payLinks || [];
-    STATE.totalSchemesCount = d.totalSchemesCount || STATE.schemes.length;
-    setStatus(`已載入：商家 ${STATE.stores.length + STATE.newStores.length}｜方案 ${STATE.schemes.length}/${STATE.totalSchemesCount}`, 'ok');
-    renderStoreDatalist();
-    renderNewStores();
-    renderCustomPays();
-    renderPayLinks();
-    renderHistory();
-  });
+  apiGetAll(includeInactive)
+    .then(res => {
+      if (!res || !res.ok) {
+        setStatus('讀取失敗：' + ((res && res.error) || '資料為空'), 'err');
+        return;
+      }
+      const d = res.data;
+      STATE.stores = d.stores || [];
+      STATE.newStores = d.newStores || [];
+      STATE.schemes = d.schemes || [];
+      STATE.customPays = d.customPays || [];
+      STATE.payLinks = d.payLinks || [];
+      STATE.totalSchemesCount = d.totalSchemesCount || STATE.schemes.length;
+      setStatus(`已載入：商家 ${STATE.stores.length + STATE.newStores.length}｜方案 ${STATE.schemes.length}/${STATE.totalSchemesCount}`, 'ok');
+      renderStoreDatalist();
+      renderNewStores();
+      renderCustomPays();
+      renderPayLinks();
+      renderHistory();
+    })
+    .catch(err => setStatus('讀取失敗：' + (err && err.message ? err.message : err), 'err'));
 }
 
 function allStores() {
@@ -462,8 +488,8 @@ function renderNewStores() {
 
 window.removeNewStore = function(name) {
   if (!confirm(`確定要刪除「${name}」嗎？`)) return;
-  callBackend('deleteNewStore', name, res => {
-    setStatus(res.message || '已刪除', res.ok ? 'ok' : 'err');
+  apiPost({ action: 'deleteNewStore', store: name }).then(res => {
+    setStatus(res.message || (res.ok ? '已刪除' : res.error || '刪除失敗'), res.ok ? 'ok' : 'err');
     loadData();
   });
 };
@@ -479,8 +505,8 @@ function renderCustomPays() {
 }
 
 window.removeCustomPay = function(p) {
-  callBackend('deleteCustomPay', p, res => {
-    setStatus(res.message || '已刪除', res.ok ? 'ok' : 'err');
+  apiPost({ action: 'deleteCustomPay', pay_method: p }).then(res => {
+    setStatus(res.message || (res.ok ? '已刪除' : res.error || '刪除失敗'), res.ok ? 'ok' : 'err');
     loadData();
   });
 };
@@ -523,8 +549,8 @@ document.getElementById('nsSaveBtn').addEventListener('click', () => {
     pay_methods: document.getElementById('nsPays').value.trim()
   };
   if (!payload.store) { alert('請填寫商家名稱'); return; }
-  callBackend('addNewStore', payload, res => {
-    setStatus(res.message || '已新增', res.ok ? 'ok' : 'err');
+  apiPost({ action: 'addNewStore', payload }).then(res => {
+    setStatus(res.message || (res.ok ? '已新增' : res.error || '新增失敗'), res.ok ? 'ok' : 'err');
     document.getElementById('nsName').value = '';
     loadData();
   });
@@ -532,8 +558,8 @@ document.getElementById('nsSaveBtn').addEventListener('click', () => {
 document.getElementById('cpAddBtn').addEventListener('click', () => {
   const val = document.getElementById('cpInput').value.trim();
   if (!val) return;
-  callBackend('addCustomPay', val, res => {
-    setStatus(res.message || '已新增', res.ok ? 'ok' : 'err');
+  apiPost({ action: 'addCustomPay', pay_method: val }).then(res => {
+    setStatus(res.message || (res.ok ? '已新增' : res.error || '新增失敗'), res.ok ? 'ok' : 'err');
     document.getElementById('cpInput').value = '';
     loadData();
   });
