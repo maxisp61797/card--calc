@@ -19,9 +19,9 @@
       --amber-border: #fdba74;
       --amber-text: #9a3412;
       --amber-title: #c2410c;
-      --chip-bg: #fef9c3;
-      --chip-border: #facc15;
-      --chip-text: #854d0e;
+      --chip-bg: #fffbeb;
+      --chip-border: #fcd34d;
+      --chip-text: #92400e;
       --chip-active: #eab308;
       --capped-bg: #f8fafc;
       --capped-border: #cbd5e1;
@@ -117,17 +117,6 @@
       white-space: nowrap;
     }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-secondary:hover { background: #f1f5f9; }
 
     .label {
       display: block;
@@ -241,9 +230,9 @@
       gap: 8px;
     }
     .chip {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: var(--chip-text);
       border-radius: 8px;
       padding: 5px 11px;
       font-size: 13px;
@@ -251,15 +240,96 @@
       cursor: pointer;
     }
     .chip.active {
-      background: #eab308;
+      background: var(--chip-active);
       border-color: #ca8a04;
       color: #fff;
+    }
+
+    /* 篩選結果快速點選列 */
+    .quick-matches {
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .quick-btn {
+      background: #059669;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-btn:hover { background: #047857; }
+
+    /* 通路原註記 & 現場可用支付方式（可複選） */
+    .merchant-info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .merchant-info-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .tag-gray {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: #e2e8f0;
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .pay-pills-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .pay-pills-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .pay-pills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pay-pill {
+      border: 1px solid #93c5fd;
+      background: #fff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pay-pill.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #1d4ed8;
     }
 
     /* 方案 A：提醒事項置頂橫幅 */
     .reminder-banner {
       background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
+      border: 1.5px solid var(--amber-border);
       border-radius: 12px;
       padding: 12px 16px;
       margin-bottom: 14px;
@@ -270,6 +340,7 @@
       color: var(--amber-title);
       margin-bottom: 8px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -409,6 +480,17 @@
       color: #92400e;
       margin-top: 8px;
     }
+    .expand-btn {
+      margin-top: 6px;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .empty-state {
       text-align: center;
       padding: 36px 16px;
@@ -425,7 +507,7 @@
       <div class="header-title">💳 信用卡與行動支付回饋試算器</div>
       <div class="header-right">
         <span class="sync-status" id="syncStatus">使用內建預設資料</span>
-        <button class="btn-green" type="button" onclick="alert('若要新增或修改自訂通路，請在 Google 試算表 Schemes / Rules / Cap_Toggles 分頁編輯後按「重新同步資料」。')">＋ 新增／管理自訂通路</button>
+        <button class="btn-green" type="button" onclick="alert('請在 Google 試算表 Schemes / Rules / Cap_Toggles 分頁編輯後按「重新同步資料」。')">＋ 新增／管理自訂通路</button>
       </div>
     </div>
 
@@ -485,7 +567,10 @@
       <div class="history-chips" id="historyChips"></div>
     </div>
 
-    <!-- 方案 A：提醒事項獨立置頂區（只有跟目前搜尋／篩選的相關通路有關才會出現） -->
+    <!-- 現場可用支付方式（可複選） -->
+    <div id="merchantPayPanel"></div>
+
+    <!-- 方案 A：提醒事項獨立置頂區（只有跟目前搜尋／篩選通路相關時才出現，不佔 #1 名次） -->
     <div id="reminderContainer"></div>
 
     <!-- 一般回饋排行區 -->
@@ -498,6 +583,17 @@
       history: 'card_calc_history_v2',
       capToggles: 'card_calc_cap_toggles_v2'
     };
+
+    // 通路同義詞群組（解決 7-ELEVEN 與 7-11、統一超商 對不上的問題）
+    const MERCHANT_ALIASES = [
+      ['7-eleven', '7-11', '711', '統一超商', '小七', '超商'],
+      ['familymart', '全家', '全家便利商店', '超商'],
+      ['hi-life', '萊爾富', '超商'],
+      ['okmart', 'ok超商', '超商'],
+      ['台灣中油', '中油', '中油加油站'],
+      ['統一時代', '統一時代百貨', 'dream plaza'],
+      ['大江', '大江購物中心', 'twqr', '台灣pay']
+    ];
 
     const DEFAULT_PAY_LINKS = [
       { payment: '玉山Wallet', linked_source: '玉山大江聯名卡／玉山金融卡', note: '綁定玉山大江聯名卡支援 TWQR／台灣 Pay 通路活動與大江館內優惠（館外一般消費0.2%玉山e point）。' },
@@ -512,14 +608,13 @@
       { toggle_id: 'UNIOPEN_BONUS_4', label: 'uniopen 4% 加碼', is_capped: false, keywords: ['uniopen', '4%'] }
     ];
 
-    // 內建範例資料（同步 GAS 後會自動覆蓋）
     const DEFAULT_SCHEMES = [
       {
         scheme_id: 'S01',
         scheme_name: 'uniopen 聯名卡 — icash2.0 自動加值 10%',
         category: '超商量販',
-        sub_category: '便利商店',
-        merchants: ['7-11', '統一超商', '統一時代', '康是美', '家樂福'],
+        sub_category: '超商',
+        merchants: ['7-ELEVEN', '7-11', '統一超商', '統一時代', '康是美', '家樂福'],
         payments: ['icash Pay', 'icash2.0'],
         rate: 10,
         start_date: '2026/01/01',
@@ -531,8 +626,8 @@
         scheme_id: 'S02',
         scheme_name: 'uniopen 聯名卡 — 統一集團 4% 加碼',
         category: '超商量販',
-        sub_category: '便利商店',
-        merchants: ['7-11', '統一超商', '統一時代', '星巴克', '康是美'],
+        sub_category: '超商',
+        merchants: ['7-ELEVEN', '7-11', '統一超商', '統一時代', '星巴克', '康是美'],
         payments: ['實體卡', 'icash Pay', 'OPEN錢包'],
         rate: 4,
         start_date: '2026/01/01',
@@ -544,8 +639,8 @@
         scheme_id: 'S03',
         scheme_name: '台新 Richart 卡 — 台新Pay',
         category: '超商量販',
-        sub_category: '便利商店',
-        merchants: ['7-11', '全家', '萊爾富', 'OK超商', '統一時代'],
+        sub_category: '超商',
+        merchants: ['7-ELEVEN', '7-11', '全家', '萊爾富', 'OK超商', '統一時代'],
         payments: ['台新Pay'],
         rate: 3.8,
         start_date: '2026/01/01',
@@ -557,8 +652,8 @@
         scheme_id: 'S04',
         scheme_name: '國泰 CUBE — 集精選',
         category: '超商量販',
-        sub_category: '便利商店',
-        merchants: ['7-11', '全家', '全聯', '台灣中油加油站(直營)', '博客來'],
+        sub_category: '超商',
+        merchants: ['7-ELEVEN', '7-11', '全家', '全聯', '台灣中油加油站(直營)', '博客來'],
         payments: ['實體卡', 'Apple Pay', 'LINE Pay'],
         rate: 2,
         start_date: '2026/01/01',
@@ -571,7 +666,7 @@
         scheme_name: '玉山Wallet — 玉山特店/TWQR活動提醒',
         category: '行動支付提醒',
         sub_category: 'TWQR/大江',
-        merchants: ['大江購物中心', 'TWQR', '台灣Pay', '玉山特店', '7-11', '全家', '萬家福', '台灣中油加油站(直營)'],
+        merchants: ['大江購物中心', 'TWQR', '台灣Pay', '玉山特店', '7-ELEVEN', '7-11', '全家', '萬家福', '台灣中油加油站(直營)'],
         payments: ['玉山Wallet'],
         rate: 0,
         start_date: '2026/01/01',
@@ -584,7 +679,7 @@
         scheme_name: 'Pi 拍錢包 — 停車/超商/網購活動提醒',
         category: '行動支付提醒',
         sub_category: '停車/超商/網購',
-        merchants: ['路邊停車', '停車費', '7-11', '全家', 'PChome', '博客來', '全國加油站'],
+        merchants: ['路邊停車', '停車費', '7-ELEVEN', '7-11', '全家', 'PChome', '博客來', '全國加油站'],
         payments: ['Pi 拍錢包'],
         rate: 0,
         start_date: '2026/01/01',
@@ -599,6 +694,7 @@
       payLinks: [...DEFAULT_PAY_LINKS],
       capToggles: loadLocalCapToggles(),
       history: loadHistory(),
+      selectedPayPills: new Set(),
       gasUrl: localStorage.getItem(STORAGE_KEYS.gasUrl) || ''
     };
 
@@ -617,6 +713,7 @@
       historyTitle: document.getElementById('historyTitle'),
       historyChips: document.getElementById('historyChips'),
       clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      merchantPayPanel: document.getElementById('merchantPayPanel'),
       reminderContainer: document.getElementById('reminderContainer'),
       resultsContainer: document.getElementById('resultsContainer')
     };
@@ -692,6 +789,19 @@
       };
     }
 
+    // 展開關鍵字同義詞（例如 7-ELEVEN -> ['7-eleven','7-11','711','統一超商','小七','超商']）
+    function expandKeywordAliases(kw) {
+      const base = (kw || '').trim().toLowerCase();
+      if (!base) return [];
+      const set = new Set([base]);
+      for (const group of MERCHANT_ALIASES) {
+        if (group.some(g => base.includes(g) || g.includes(base))) {
+          group.forEach(g => set.add(g));
+        }
+      }
+      return [...set];
+    }
+
     // 判斷是否為「提醒卡片」
     function isReminderScheme(s) {
       if (s.is_reminder) return true;
@@ -700,22 +810,26 @@
       return title.includes('提醒') || note.includes('本列為提醒卡片');
     }
 
-    // 判斷是否與當前查詢條件「有關聯」（嚴格關聯：必須有輸入通路/篩選支付/分類才顯示提醒，避免無關時亂跳）
+    // 判斷提醒是否與當前查詢條件相關（支援同義詞，未篩選時不顯示）
     function isReminderRelated(s, { cat, subCat, keyword, pay }) {
-      const hasAnyFilter = Boolean(cat || subCat || keyword || pay);
-      if (!hasAnyFilter) return false; // 沒選任何條件時，不佔位顯示全部 0% 提醒
+      const hasAnyFilter = Boolean(cat || subCat || keyword || pay || state.selectedPayPills.size > 0);
+      if (!hasAnyFilter) return false;
 
       if (keyword) {
-        const kw = keyword.toLowerCase();
-        const inMerchants = s.merchants.some(m => m.toLowerCase().includes(kw) || kw.includes(m.toLowerCase()));
-        const inTitleOrNote = (s.scheme_name + ' ' + s.note).toLowerCase().includes(kw);
-        const inPayments = s.payments.some(p => p.toLowerCase().includes(kw));
-        if (!inMerchants && !inTitleOrNote && !inPayments) return false;
+        const kwList = expandKeywordAliases(keyword);
+        const hay = [s.scheme_name, s.category, s.sub_category, s.note, ...s.merchants, ...s.payments].join(' ').toLowerCase();
+        const hit = kwList.some(k => hay.includes(k));
+        if (!hit) return false;
       }
 
       if (pay) {
         const payMatch = s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()));
         if (!payMatch) return false;
+      }
+
+      if (state.selectedPayPills.size > 0) {
+        const pillMatch = s.payments.some(p => state.selectedPayPills.has(p));
+        if (!pillMatch) return false;
       }
 
       if (cat && s.category && s.category !== cat && s.category !== '行動支付提醒') return false;
@@ -729,10 +843,14 @@
       if (cat && s.category !== cat) return false;
       if (subCat && s.sub_category !== subCat) return false;
       if (pay && !s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()))) return false;
+      if (state.selectedPayPills.size > 0) {
+        const pillMatch = s.payments.some(p => state.selectedPayPills.has(p));
+        if (!pillMatch) return false;
+      }
       if (keyword) {
-        const kw = keyword.toLowerCase();
+        const kwList = expandKeywordAliases(keyword);
         const hay = [s.scheme_name, s.category, s.sub_category, s.note, ...s.merchants, ...s.payments].join(' ').toLowerCase();
-        if (!hay.includes(kw)) return false;
+        if (!kwList.some(k => hay.includes(k))) return false;
       }
       return true;
     }
@@ -794,7 +912,6 @@
           saveLocalCapToggles();
           renderCapToggles();
           renderResults();
-          // 若有填入 GAS 網址，同步寫回試算表
           if (state.gasUrl) {
             try {
               const sep = state.gasUrl.includes('?') ? '&' : '?';
@@ -817,6 +934,7 @@
       els.historyChips.querySelectorAll('.chip').forEach(btn => {
         btn.addEventListener('click', () => {
           els.merchantInput.value = btn.getAttribute('data-kw');
+          state.selectedPayPills.clear();
           renderHistory();
           renderResults();
         });
@@ -837,6 +955,32 @@
       }
     }
 
+    function renderMerchantPayPanel(keyword) {
+      const allPays = [...new Set(state.schemes.flatMap(s => s.payments).filter(Boolean))].sort();
+      if (!keyword) {
+        els.merchantPayPanel.innerHTML = '';
+        return;
+      }
+      els.merchantPayPanel.innerHTML = `
+        <div class="pay-pills-box">
+          <div class="pay-pills-title">💳 手動選擇現場可用支付方式（可複選） <span style="font-weight:400;color:#64748b;">預設全不勾：顯示此通路所有可能回饋方案，點選下方支付可即時過濾</span></div>
+          <div class="pay-pills-list">
+            ${allPays.map(p => `
+              <button type="button" class="pay-pill ${state.selectedPayPills.has(p) ? 'active' : ''}" data-pay="${escapeHtml(p)}">${escapeHtml(p)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      els.merchantPayPanel.querySelectorAll('.pay-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-pay');
+          if (state.selectedPayPills.has(p)) state.selectedPayPills.delete(p);
+          else state.selectedPayPills.add(p);
+          renderResults();
+        });
+      });
+    }
+
     function renderResults() {
       const filters = {
         cat: els.catFilter.value,
@@ -846,7 +990,9 @@
       };
       const amount = parseFloat(els.amountInput.value) || 0;
 
-      // 1. 拆出「相關提醒卡片」：只跟目前篩選/通路有關時才出現
+      renderMerchantPayPanel(filters.keyword);
+
+      // 1. 拆出「相關提醒卡片」：只有跟目前篩選/通路有關時才出現（含同義詞比對）
       const reminderItems = state.schemes
         .filter(s => isReminderScheme(s) && isReminderRelated(s, filters));
 
