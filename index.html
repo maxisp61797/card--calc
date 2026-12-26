@@ -664,11 +664,46 @@
       background: #ffffff;
       border: 1px solid #fed7aa;
       border-radius: 9px;
-      padding: 11px 14px;
-      margin-bottom: 8px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
     }
 
     .reminder-top-card:last-child { margin-bottom: 0; }
+
+    .reminder-top-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .reminder-top-card-head:hover .scheme-title {
+      color: #c2410c;
+    }
+
+    .reminder-top-card-body {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #fed7aa;
+    }
+
+    .reminder-top-card.expanded .reminder-top-card-body {
+      display: block;
+    }
+
+    .reminder-card-toggle {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
   </style>
 </head>
 <body>
@@ -1333,6 +1368,16 @@
 
       if (els.reminderContainer) {
         els.reminderContainer.addEventListener('click', (e) => {
+          const cardHead = e.target.closest('.reminder-top-card-head');
+          if (cardHead) {
+            const card = cardHead.closest('.reminder-top-card');
+            if (!card) return;
+            const nextExpanded = !card.classList.contains('expanded');
+            card.classList.toggle('expanded', nextExpanded);
+            const btn = cardHead.querySelector('.reminder-card-toggle');
+            if (btn) btn.textContent = nextExpanded ? '收合 ▴' : '展開 ▾';
+            return;
+          }
           const noteBox = e.target.closest('.scheme-note.is-collapsible');
           if (!noteBox) return;
           const body = noteBox.querySelector('.note-body');
@@ -2171,19 +2216,22 @@
 
             return `
               <div class="reminder-top-card">
-                <div class="result-header">
-                  <div class="scheme-title">
+                <div class="reminder-top-card-head">
+                  <div class="scheme-title" style="font-size:0.96rem;">
                     ${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}
-                    ${item.validity && item.validity.rangeLabel ? `<span class="tag date-range-tag">📅 ${escapeHtml(item.validity.rangeLabel)}</span>` : ''}
                   </div>
-                  <span class="tag" style="background:#ffedd5;color:#c2410c;border:1px solid #fdba74;font-weight:700;">提醒</span>
+                  <span class="reminder-card-toggle">展開 ▾</span>
                 </div>
-                <div class="meta">可用支付：${escapeHtml(payText || '依方案規定')}</div>
-                ${checkoutLinkHtml}
-                ${noteInnerHtml ? `<div class="scheme-note ${isLongNote ? 'is-collapsible' : ''}" data-expanded="false" style="margin-top:6px;">
-                  <div class="note-body ${isLongNote ? 'collapsed' : ''}">${noteInnerHtml}</div>
-                  ${isLongNote ? '<button type="button" class="note-toggle-btn">展開完整提醒 ▾</button>' : ''}
-                </div>` : ''}
+                <div class="reminder-top-card-body">
+                  <div class="meta">
+                    可用支付：${escapeHtml(payText || '依方案規定')}
+                    ${item.validity && item.validity.rangeLabel ? `<span class="tag date-range-tag" style="margin-left:6px;">📅 ${escapeHtml(item.validity.rangeLabel)}</span>` : ''}
+                  </div>
+                  ${checkoutLinkHtml}
+                  ${noteInnerHtml ? `<div class="scheme-note" style="margin-top:6px;">
+                    <div class="note-body">${noteInnerHtml}</div>
+                  </div>` : ''}
+                </div>
               </div>
             `;
           }).join('')}
