@@ -335,6 +335,65 @@
       line-height: 1.55;
     }
 
+    /* 外掛式滿額開關區 */
+    .cap-toggles-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+    }
+    .cap-toggles-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    .cap-toggles-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cap-toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s;
+    }
+    .cap-toggle-item input { width: auto; margin: 0; }
+    .cap-toggle-item.is-capped {
+      background: #f1f5f9;
+      border-style: dashed;
+      color: #64748b;
+    }
+
+    .tag.capped-tag {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-weight: 700;
+    }
+
+    .result-card.capped-scheme {
+      opacity: 0.52;
+      background: #f8fafc;
+      border-style: dashed;
+    }
+    .result-card.capped-scheme .rate-badge {
+      color: var(--muted);
+      text-decoration: line-through;
+      font-size: 1rem;
+    }
+
     .tag.custom-store-tag {
       background: #dcfce7;
       color: #166534;
@@ -707,7 +766,13 @@
         </div>
       </div>
 
-      <div class="rect-group" id="searchMatchGroup" style="display:none;">
+      <!-- 本月滿額開關獨立區塊（不影響原本資料結構） -->
+      <div class="cap-toggles-box" id="capTogglesBox">
+        <div class="cap-toggles-title">🎯 本月活動滿額開關（勾選＝已滿額，自動降級排序並改推備援卡）</div>
+        <div class="cap-toggles-list" id="capTogglesList"></div>
+      </div>
+
+      <div class="rect-group" id="searchMatchGroup" style="display:none; margin-top: 14px;">
         <div class="search-match-header">
           <span class="section-label" id="searchMatchLabel" style="margin:0;">篩選結果</span>
           <button type="button" class="btn-expand-toggle" id="btnToggleSearchExpand" style="display:none;">全部展開 ▾</button>
@@ -715,7 +780,7 @@
         <div class="rect-grid" id="searchMatchRects"></div>
       </div>
 
-      <div class="rect-group" id="historyGroup" style="margin-bottom: 0;">
+      <div class="rect-group" id="historyGroup" style="margin-top: 14px; margin-bottom: 0;">
         <div class="history-header">
           <span class="section-label" id="historyLabel" style="margin:0;">🕒 歷史搜尋紀錄（0 / 20 筆）</span>
           <button type="button" class="link-clear" id="btnClearHistory">清除紀錄</button>
@@ -738,9 +803,25 @@
     const STORAGE_KEY_URL = 'CARD_CALC_GAS_URL_V1';
     const STORAGE_KEY_HISTORY = 'CARD_CALC_SEARCH_HISTORY_V1';
     const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
+    const STORAGE_KEY_CAP_TOGGLES = 'CARD_CALC_CAP_TOGGLES_V1';
     const MAX_HISTORY = 20;
 
     const NFC_PAYS = ['applepay', 'googlepay', 'samsungpay'];
+
+    const DEFAULT_CAP_TOGGLES = [
+      {
+        toggle_id: 'UNIOPEN_ICASH_10',
+        label: 'uniopen icash2.0 自動加值 10%',
+        is_capped: false,
+        note: '本月上限 1 次 $500（50 點），滿額改刷台新Pay 3.8%'
+      },
+      {
+        toggle_id: 'UNIOPEN_BONUS_4',
+        label: 'uniopen 4% 加碼',
+        is_capped: false,
+        note: '滿額後自動降級，改推國泰 CUBE 集精選 2% 或台新Pay 3.8%'
+      }
+    ];
 
     const DEFAULT_PAY_LINKS = [
       { pay_method: 'LINE Pay', linked_source: '永豐 DAWHO 卡', note: '大戶加碼優先；額滿改切台新 Richart 卡' },
@@ -764,6 +845,7 @@
       schemes: [],
       payLinks: [...DEFAULT_PAY_LINKS],
       customPays: [],
+      capToggles: DEFAULT_CAP_TOGGLES.map(t => ({ ...t })),
       selectedMainCat: '',
       selectedSubCat: '',
       selectedStoreName: '',
@@ -820,6 +902,7 @@
       paySelect: document.getElementById('paySelect'),
       amountInput: document.getElementById('amountInput'),
       payLinkBanner: document.getElementById('payLinkBanner'),
+      capTogglesList: document.getElementById('capTogglesList'),
       storeSummary: document.getElementById('storeSummary'),
       locationWarningBox: document.getElementById('locationWarningBox'),
       storePayPicker: document.getElementById('storePayPicker'),
@@ -845,7 +928,91 @@
       return NFC_PAYS.includes(normToken(payName)) ? `${payName}（感應刷卡）` : payName;
     }
 
+    function loadCapTogglesFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CAP_TOGGLES);
+        if (!raw) return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || !saved.length) return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
+        const map = {};
+        saved.forEach(item => {
+          if (item && item.toggle_id) map[item.toggle_id] = Boolean(item.is_capped);
+        });
+        return DEFAULT_CAP_TOGGLES.map(t => ({
+          ...t,
+          is_capped: Object.prototype.hasOwnProperty.call(map, t.toggle_id) ? map[t.toggle_id] : t.is_capped
+        }));
+      } catch (e) {
+        return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
+      }
+    }
+
+    function saveCapTogglesToLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CAP_TOGGLES, JSON.stringify(state.capToggles));
+      } catch (e) {}
+    }
+
+    function getCapToggleState(toggleId) {
+      const found = state.capToggles.find(t => t.toggle_id === toggleId);
+      return Boolean(found && found.is_capped);
+    }
+
+    function renderCapToggles() {
+      if (!els.capTogglesList) return;
+      els.capTogglesList.innerHTML = state.capToggles.map(t => {
+        const capped = Boolean(t.is_capped);
+        return `
+          <label class="cap-toggle-item ${capped ? 'is-capped' : ''}" title="${escapeAttr(t.note || '')}">
+            <input type="checkbox" data-cap-id="${escapeAttr(t.toggle_id)}" ${capped ? 'checked' : ''} />
+            <span>${capped ? '[已滿額] ' : ''}${escapeHtml(t.label)}</span>
+          </label>
+        `;
+      }).join('');
+
+      els.capTogglesList.querySelectorAll('input[data-cap-id]').forEach(cb => {
+        cb.addEventListener('change', async () => {
+          const toggleId = cb.getAttribute('data-cap-id');
+          const nextVal = cb.checked;
+          const target = state.capToggles.find(t => t.toggle_id === toggleId);
+          if (target) target.is_capped = nextVal;
+          saveCapTogglesToLocal();
+          renderCapToggles();
+          renderResults();
+
+          // 若 GAS 有實作 setCapToggle，順手同步到試算表；沒有也不影響前端運作
+          const url = els.gasUrl.value.trim();
+          if (url) {
+            try {
+              const sep = url.includes('?') ? '&' : '?';
+              await fetch(`${url}${sep}action=setCapToggle&toggle_id=${encodeURIComponent(toggleId)}&is_capped=${nextVal}`);
+            } catch (e) {}
+          }
+        });
+      });
+    }
+
+    function isSchemeCappedByToggle(sc) {
+      const combined = `${sc.card_name || ''} ${sc.scheme_name || ''} ${sc.note || ''}`.toLowerCase();
+      const isUniopen = combined.includes('uniopen');
+      if (!isUniopen) return false;
+
+      if (getCapToggleState('UNIOPEN_ICASH_10')) {
+        if (combined.includes('自動加值') || combined.includes('icash2.0') || combined.includes('icash 2.0')) {
+          return true;
+        }
+      }
+      if (getCapToggleState('UNIOPEN_BONUS_4')) {
+        if (combined.includes('4%') || combined.includes('加碼4')) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function init() {
+      state.capToggles = loadCapTogglesFromLocal();
+      renderCapToggles();
       loadHistory();
       renderHistory();
       populatePayOptions();
@@ -1925,12 +2092,13 @@
           const isExpired = validity.status === 'expired';
           const isUpcoming = validity.status === 'upcoming';
           const isInactiveDate = isExpired || isUpcoming;
+          const isCapped = isSchemeCappedByToggle(sc);
 
           const minSpend = Number(sc.min_spend) || 0;
           const isUnmetSpend = hasAmount && minSpend > 0 && amount < minSpend;
           const rateNum = Number(sc.rate) || 0;
           const rewardAmt = hasAmount
-            ? ((isUnmetSpend || isInactiveDate) ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
+            ? ((isUnmetSpend || isInactiveDate || isCapped) ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
             : null;
 
           return {
@@ -1940,6 +2108,7 @@
             isExpired,
             isUpcoming,
             isInactiveDate,
+            isCapped,
             minSpend,
             isUnmetSpend,
             rewardAmt
@@ -1949,6 +2118,7 @@
         .sort((a, b) => {
           if (a.isExpired !== b.isExpired) return a.isExpired ? 1 : -1;
           if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? 1 : -1;
+          if (a.isCapped !== b.isCapped) return a.isCapped ? 1 : -1;
           if (a.isUnmetSpend !== b.isUnmetSpend) return a.isUnmetSpend ? 1 : -1;
           return (b.rate || 0) - (a.rate || 0);
         });
@@ -1991,11 +2161,15 @@
 
         let rankPrefix = '';
         let isTopPick = false;
-        if (!item.isUnmetSpend && !item.isInactiveDate) {
+        if (!item.isUnmetSpend && !item.isInactiveDate && !item.isCapped) {
           validRank += 1;
           rankPrefix = `#${validRank} `;
           isTopPick = validRank === 1;
         }
+
+        const cappedBadge = item.isCapped
+          ? '<span class="tag capped-tag">本月已滿額</span>'
+          : '';
 
         const minSpendBadge = item.minSpend > 0
           ? (item.isUnmetSpend
@@ -2018,6 +2192,7 @@
         let badgeText = '';
         if (item.isExpired) badgeText = `已過期（原 ${pct}%）`;
         else if (item.isUpcoming) badgeText = `尚未開始（${pct}%）`;
+        else if (item.isCapped) badgeText = `已滿額（原 ${pct}%）`;
         else if (item.isUnmetSpend) badgeText = `未達門檻（原 ${pct}%）`;
         else badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
 
@@ -2038,14 +2213,15 @@
           'result-card',
           isTopPick ? 'top-pick' : '',
           item.isUnmetSpend ? 'unmet-spend' : '',
-          item.isExpired ? 'expired-scheme' : ''
+          item.isExpired ? 'expired-scheme' : '',
+          item.isCapped ? 'capped-scheme' : ''
         ].filter(Boolean).join(' ');
 
         return `
           <div class="${cardCls}">
             <div class="result-header">
               <div class="scheme-title">
-                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${minSpendBadge}${dateBadge}
+                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${cappedBadge}${minSpendBadge}${dateBadge}
               </div>
               <div class="rate-badge">${badgeText}</div>
             </div>
