@@ -347,6 +347,15 @@
       border-radius: 999px;
       padding: 2px 8px;
     }
+    .reminder-paylink {
+      font-size: 12px;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-top: 4px;
+    }
     .reminder-note { font-size: 13px; color: var(--amber-text); margin-top: 4px; }
 
     .result-card {
@@ -486,9 +495,9 @@
     ];
 
     let state = {
-      merchants: [],       // 完整通路清單（來自 GAS merchants 或從 schemes 彙整）
-      schemes: [],         // 方案清單
-      payments: [],        // 完整支付方式清單（保留原本 26 種）
+      merchants: [],
+      schemes: [],
+      payments: [],
       payLinks: [],
       capToggles: loadLocalCapToggles(),
       history: loadHistory(),
@@ -521,23 +530,56 @@
       resultsContainer: document.getElementById('resultsContainer')
     };
 
+    // 正規化歷史紀錄：防止 [object Object] 出現
+    function normalizeHistoryItem(item) {
+      if (typeof item === 'string') {
+        const s = item.trim();
+        return (s && s !== '[object Object]') ? s : '';
+      }
+      if (item && typeof item === 'object') {
+        const candidate = item.keyword || item.query || item.merchant || item.merchant_name || item.name || item.title || item.label || item.text || '';
+        const s = String(candidate).trim();
+        return (s && s !== '[object Object]') ? s : '';
+      }
+      return '';
+    }
+
+    function normalizeHistoryList(arr) {
+      if (!Array.isArray(arr)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const raw of arr) {
+        const s = normalizeHistoryItem(raw);
+        if (s && !seen.has(s)) {
+          seen.add(s);
+          out.push(s);
+        }
+      }
+      return out.slice(0, 20);
+    }
+
     function loadHistory() {
       for (const k of [STORAGE_KEYS.history, STORAGE_KEYS.historyLegacy]) {
         try {
           const raw = localStorage.getItem(k);
           if (raw) {
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr) && arr.length) return arr;
+            const cleaned = normalizeHistoryList(JSON.parse(raw));
+            if (cleaned.length) {
+              localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(cleaned));
+              return cleaned;
+            }
           }
         } catch (_) {}
       }
-      // 也嘗試掃描其他可能存歷史紀錄的 key
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.includes('history')) {
+        if (key && key.toLowerCase().includes('history')) {
           try {
-            const arr = JSON.parse(localStorage.getItem(key));
-            if (Array.isArray(arr) && arr.length) return arr;
+            const cleaned = normalizeHistoryList(JSON.parse(localStorage.getItem(key)));
+            if (cleaned.length) {
+              localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(cleaned));
+              return cleaned;
+            }
           } catch (_) {}
         }
       }
@@ -545,7 +587,7 @@
     }
 
     function saveHistory(keyword) {
-      const k = (keyword || '').trim();
+      const k = normalizeHistoryItem(keyword);
       if (!k) return;
       state.history = [k, ...state.history.filter(x => x !== k)].slice(0, 20);
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
@@ -573,7 +615,10 @@
     }
 
     function normalizeArray(val) {
-      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
+      if (Array.isArray(val)) return val.map(x => {
+        if (typeof x === 'object' && x !== null) return String(x.name || x.payment || x.merchant || x.title || '').trim();
+        return String(x).trim();
+      }).filter(Boolean);
       if (!val) return [];
       return String(val).split(/[,、\/;|]/).map(x => x.trim()).filter(Boolean);
     }
@@ -582,7 +627,7 @@
       if (typeof raw === 'string') {
         return { name: raw.trim(), category: '', sub_category: '', payments: [], note: '' };
       }
-      const name = String(raw.merchant_name || raw.name || raw.title || raw.merchant || '').trim();
+      const name = String(raw.merchant_name || raw.name || raw.title || raw.merchant || raw.channel || '').trim();
       const payments = normalizeArray(raw.payments || raw.payment_methods || raw.available_payments || raw.pay_methods || raw.payment);
       return {
         name,
@@ -595,12 +640,24 @@
 
     function normalizeScheme(raw) {
       const name = String(raw.scheme_name || raw.name || raw.title || '').trim();
-      const note = String(raw.note || raw.tip || raw.reminder || raw.description || '').trim();
-      const merchants = normalizeArray(raw.merchants || raw.merchant || raw.channels || raw.channel);
-      const payments = normalizeArray(raw.payments || raw.payment_methods || raw.pay_methods || raw.payment);
-      let rateNum = parseFloat(String(raw.rate ?? raw.effectiveRate ?? raw.reward_rate ?? raw.max_rate ?? 0).replace('%', ''));
+      const note = String(raw.note || raw.tip || raw.reminder || raw.description || raw.search_tip || '').trim();
+      const merchants = normalizeArray(
+        raw.merchants || raw.merchant || raw.channels || raw.channel ||
+        raw.merchant_list || raw.target_merchants || raw.store || raw.stores
+      );
+      const payments = normalizeArray(
+        raw.payments || raw.payment_methods || raw.pay_methods || raw.payment ||
+        raw.available_payments || raw.pay_type || raw.pay_types
+      );
+      let rateNum = parseFloat(String(raw.rate ?? raw.effectiveRate ?? raw.reward_rate ?? raw.max_rate ?? raw.base_rate ?? 0).replace('%', ''));
       if (!Number.isFinite(rateNum)) rateNum = 0;
-      // 若標題明確寫 (30%) 且 rate 為 0.3，避免誤判（保留原本數值若為百分比）
+      // 比率防呆：例如標題含 (30%) 但儲存成 0.3 時，自動換算回 30%
+      if (rateNum > 0 && rateNum < 1 && name.includes('%')) {
+        const m = name.match(/(\d+(?:\.\d+)?)\s*%/);
+        if (m && Math.abs(parseFloat(m[1]) / 100 - rateNum) < 0.001) {
+          rateNum = parseFloat(m[1]);
+        }
+      }
       return {
         scheme_id: raw.scheme_id || raw.id || name,
         scheme_name: name,
@@ -842,7 +899,6 @@
         els.merchantInfoContainer.innerHTML = '';
       }
 
-      // 行動支付 pills（優先顯示該通路可用支付，否則顯示全部已同步的支付方式，確保 26 種支付都在）
       const allPays = new Set(state.payments);
       state.schemes.forEach(s => s.payments.forEach(p => allPays.add(p)));
       const pillList = (activeMerchant && activeMerchant.payments.length)
@@ -884,6 +940,7 @@
 
       renderMerchantMatchesAndInfo(filters);
 
+      const hasFilter = Boolean(filters.cat || filters.subCat || filters.keyword || filters.pay || state.selectedPayPills.size > 0);
       const reminderItems = state.schemes.filter(s => isReminderScheme(s) && isReminderRelated(s, filters));
 
       const normalItems = state.schemes
@@ -902,6 +959,7 @@
               <span style="font-size:12px;font-weight:600;color:#c2410c;">不影響下方回饋率排行</span>
             </div>
             ${reminderItems.map(r => {
+              const pl = getPayLinkForPayments(r.payments);
               const dateText = (r.start_date && r.end_date) ? `${r.start_date} ~ ${r.end_date}` : '';
               return `
                 <div class="reminder-item">
@@ -909,6 +967,7 @@
                     <span class="reminder-name">${escapeHtml(r.scheme_name)}</span>
                     ${dateText ? `<span class="reminder-badge">📅 ${escapeHtml(dateText)}</span>` : ''}
                   </div>
+                  ${pl ? `<div class="reminder-paylink">🔗 <b>${escapeHtml(pl.payment || pl.name)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source || '')}</b>）— ${escapeHtml(pl.note || '')}</div>` : ''}
                   ${r.note ? `<div class="reminder-note">${escapeHtml(r.note)}</div>` : ''}
                 </div>
               `;
@@ -917,6 +976,11 @@
         `;
       } else {
         els.reminderContainer.innerHTML = '';
+      }
+
+      if (!hasFilter && !normalItems.length) {
+        els.resultsContainer.innerHTML = `<div class="empty-state">請先輸入通路關鍵字或選擇類別／支付方式開始查詢。</div>`;
+        return;
       }
 
       if (!normalItems.length) {
@@ -966,28 +1030,43 @@
         const json = await res.json();
         const data = json.data || json;
 
+        // 1. 先接 schemes
         if (Array.isArray(data.schemes) && data.schemes.length) {
           state.schemes = data.schemes.map(normalizeScheme);
         }
-        if (Array.isArray(data.merchants) && data.merchants.length) {
-          state.merchants = data.merchants.map(normalizeMerchant).filter(m => m.name);
-        } else {
-          // 若 GAS 沒單獨回傳 merchants，從 schemes 彙整
-          const map = new Map();
-          state.schemes.forEach(s => {
-            s.merchants.forEach(mName => {
-              if (!map.has(mName)) {
-                map.set(mName, { name: mName, category: s.category, sub_category: s.sub_category, payments: [...s.payments], note: '' });
-              }
-            });
-          });
-          state.merchants = [...map.values()];
-        }
 
+        // 2. 接 merchants；若 GAS 沒給或為空，則從 schemes 反推補齊
+        const merchantMap = new Map();
+        if (Array.isArray(data.merchants) && data.merchants.length) {
+          data.merchants.map(normalizeMerchant).filter(m => m.name).forEach(m => {
+            merchantMap.set(m.name, m);
+          });
+        }
+        state.schemes.forEach(s => {
+          s.merchants.forEach(mName => {
+            if (!mName) return;
+            if (!merchantMap.has(mName)) {
+              merchantMap.set(mName, {
+                name: mName,
+                category: s.category,
+                sub_category: s.sub_category,
+                payments: [...s.payments],
+                note: ''
+              });
+            } else {
+              const existing = merchantMap.get(mName);
+              const mergedPays = new Set([...existing.payments, ...s.payments]);
+              existing.payments = [...mergedPays];
+            }
+          });
+        });
+        state.merchants = [...merchantMap.values()];
+
+        // 3. 彙整 payments（從 data.payments、payLinks、schemes、merchants 全數補齊）
         const paySet = new Set();
         if (Array.isArray(data.payments)) {
           data.payments.forEach(p => {
-            const name = typeof p === 'string' ? p : (p.payment || p.name || '');
+            const name = typeof p === 'string' ? p : (p.payment || p.name || p.label || '');
             if (name) paySet.add(String(name).trim());
           });
         }
@@ -1002,6 +1081,7 @@
         state.merchants.forEach(m => m.payments.forEach(p => paySet.add(p)));
         state.payments = [...paySet];
 
+        // 4. 滿額開關
         if (Array.isArray(data.capToggles) && data.capToggles.length) {
           state.capToggles = data.capToggles.map(t => ({
             toggle_id: t.toggle_id || t.id,
