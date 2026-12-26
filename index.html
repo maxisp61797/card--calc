@@ -24,7 +24,6 @@
       --chip-text: #92400e;
       --chip-active: #eab308;
       --capped-bg: #f8fafc;
-      --capped-border: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
@@ -37,10 +36,7 @@
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     .header {
       display: flex;
@@ -64,10 +60,7 @@
       align-items: center;
       gap: 10px;
     }
-    .sync-status {
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .sync-status { font-size: 13px; color: var(--muted); }
     .btn-green {
       background: #059669;
       color: #fff;
@@ -132,9 +125,7 @@
       gap: 14px;
       margin-bottom: 14px;
     }
-    @media (max-width: 820px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
 
     select, input[type="text"], input[type="number"] {
       width: 100%;
@@ -146,6 +137,25 @@
       color: var(--text);
     }
 
+    .input-clear-wrap { position: relative; }
+    .input-clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .input-clear-wrap.has-value .input-clear-btn { display: inline-flex; align-items: center; justify-content: center; }
+
     .paylink-hint {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -156,7 +166,6 @@
       min-height: 44px;
     }
 
-    /* 滿額開關區 */
     .cap-toggles-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -175,11 +184,7 @@
       justify-content: space-between;
       gap: 6px;
     }
-    .cap-toggles-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .cap-toggles-list { display: flex; flex-wrap: wrap; gap: 8px; }
     .cap-toggle-item {
       display: inline-flex;
       align-items: center;
@@ -192,21 +197,14 @@
       font-weight: 600;
       cursor: pointer;
       user-select: none;
-      transition: all 0.15s ease;
     }
     .cap-toggle-item.active {
       background: #fef2f2;
       border-color: #f87171;
       color: #b91c1c;
     }
-    .cap-toggle-item input {
-      width: auto;
-      margin: 0;
-      accent-color: #dc2626;
-      cursor: pointer;
-    }
+    .cap-toggle-item input { width: auto; margin: 0; accent-color: #dc2626; }
 
-    /* 歷史紀錄 */
     .history-head {
       display: flex;
       justify-content: space-between;
@@ -224,11 +222,7 @@
       background: none;
       border: none;
     }
-    .history-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .history-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
       background: var(--chip-bg);
       border: 1px solid var(--chip-border);
@@ -239,21 +233,17 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--chip-active);
-      border-color: #ca8a04;
-      color: #fff;
-    }
+    .chip.active { background: var(--chip-active); border-color: #ca8a04; color: #fff; }
 
-    /* 篩選結果快速點選列 */
-    .quick-matches {
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .match-chips-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
     }
-    .quick-btn {
+    .match-chips-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .match-chip {
       background: #059669;
       color: #fff;
       border: none;
@@ -262,10 +252,10 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      margin: 0 6px 6px 0;
     }
-    .quick-btn:hover { background: #047857; }
+    .match-chip.selected { outline: 3px solid #bbf7d0; }
 
-    /* 通路原註記 & 現場可用支付方式（可複選） */
     .merchant-info-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -291,6 +281,7 @@
       border-radius: 6px;
       padding: 2px 8px;
     }
+
     .pay-pills-box {
       background: #fff;
       border: 1px solid var(--border);
@@ -298,17 +289,8 @@
       padding: 12px 16px;
       margin-bottom: 14px;
     }
-    .pay-pills-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
-    }
-    .pay-pills-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .pay-pills-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .pay-pills-list { display: flex; flex-wrap: wrap; gap: 8px; }
     .pay-pill {
       border: 1px solid #93c5fd;
       background: #fff;
@@ -318,13 +300,8 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .pay-pill.active {
-      background: #2563eb;
-      color: #fff;
-      border-color: #1d4ed8;
-    }
+    .pay-pill.active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
 
     /* 方案 A：提醒事項置頂橫幅 */
     .reminder-banner {
@@ -361,11 +338,7 @@
       gap: 6px;
       margin-bottom: 4px;
     }
-    .reminder-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #7c2d12;
-    }
+    .reminder-name { font-size: 14px; font-weight: 800; color: #7c2d12; }
     .reminder-badge {
       font-size: 11px;
       font-weight: 700;
@@ -374,130 +347,43 @@
       border-radius: 999px;
       padding: 2px 8px;
     }
-    .reminder-paylink {
-      font-size: 12px;
-      color: #166534;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 6px;
-      padding: 4px 8px;
-      margin-top: 4px;
-    }
-    .reminder-note {
-      font-size: 13px;
-      color: var(--amber-text);
-      margin-top: 4px;
-    }
+    .reminder-note { font-size: 13px; color: var(--amber-text); margin-top: 4px; }
 
-    /* 結果卡片 */
     .result-card {
       background: #fff;
       border: 1.5px solid #cbd5e1;
       border-radius: 14px;
       padding: 15px 18px;
       margin-bottom: 12px;
-      transition: opacity 0.15s ease;
     }
-    .result-card.rank-1 {
-      border-color: #2563eb;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
-    }
-    .result-card.is-capped {
-      opacity: 0.62;
-      background: var(--capped-bg);
-      border-style: dashed;
-      border-color: #94a3b8;
-    }
-    .result-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .result-title-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .result-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #0f172a;
-    }
+    .result-card.rank-1 { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); }
+    .result-card.is-capped { opacity: 0.62; background: var(--capped-bg); border-style: dashed; border-color: #94a3b8; }
+    .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .result-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .result-title { font-size: 17px; font-weight: 800; color: #0f172a; }
     .date-badge {
-      font-size: 12px;
-      font-weight: 600;
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 999px;
-      padding: 2px 9px;
+      font-size: 12px; font-weight: 600; color: #1d4ed8;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 9px;
     }
     .capped-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #b91c1c;
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
-      border-radius: 999px;
-      padding: 2px 9px;
+      font-size: 12px; font-weight: 700; color: #b91c1c;
+      background: #fee2e2; border: 1px solid #fca5a5; border-radius: 999px; padding: 2px 9px;
     }
-    .rate-wrap {
-      text-align: right;
-    }
-    .rate-value {
-      font-size: 22px;
-      font-weight: 800;
-      color: #059669;
-    }
-    .rate-amount {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .result-meta {
-      font-size: 13px;
-      color: #475569;
-      margin: 6px 0 8px;
-    }
+    .rate-wrap { text-align: right; }
+    .rate-value { font-size: 22px; font-weight: 800; color: #059669; }
+    .rate-amount { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .result-meta { font-size: 13px; color: #475569; margin: 6px 0 8px; }
     .box-green {
-      background: var(--green-bg);
-      border: 1px solid #a7f3d0;
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 13px;
-      color: #065f46;
-      margin-top: 8px;
+      background: var(--green-bg); border: 1px solid #a7f3d0;
+      border-radius: 8px; padding: 8px 11px; font-size: 13px; color: #065f46; margin-top: 8px;
     }
     .box-amber {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 13px;
-      color: #92400e;
-      margin-top: 8px;
-    }
-    .expand-btn {
-      margin-top: 6px;
-      background: #ffedd5;
-      border: 1px solid #fdba74;
-      color: #9a3412;
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: #fffbeb; border: 1px solid #fde68a;
+      border-radius: 8px; padding: 8px 11px; font-size: 13px; color: #92400e; margin-top: 8px;
     }
     .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: #fff;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
+      text-align: center; padding: 36px 16px; color: var(--muted);
+      background: #fff; border: 1px dashed var(--border); border-radius: 12px;
     }
   </style>
 </head>
@@ -507,7 +393,7 @@
       <div class="header-title">💳 信用卡與行動支付回饋試算器</div>
       <div class="header-right">
         <span class="sync-status" id="syncStatus">使用內建預設資料</span>
-        <button class="btn-green" type="button" onclick="alert('請在 Google 試算表 Schemes / Rules / Cap_Toggles 分頁編輯後按「重新同步資料」。')">＋ 新增／管理自訂通路</button>
+        <button class="btn-green" type="button" onclick="alert('請在 Google 試算表分頁編輯後按「重新同步資料」。')">＋ 新增／管理自訂通路</button>
       </div>
     </div>
 
@@ -531,7 +417,10 @@
         </div>
         <div>
           <label class="label" for="merchantInput">搜尋／選擇通路</label>
-          <input id="merchantInput" type="text" placeholder="輸入關鍵字篩選通路..." />
+          <div class="input-clear-wrap" id="merchantWrap">
+            <input id="merchantInput" type="text" placeholder="輸入關鍵字篩選通路..." />
+            <button type="button" class="input-clear-btn" id="clearMerchantBtn" title="清除">×</button>
+          </div>
         </div>
       </div>
 
@@ -550,8 +439,7 @@
         </div>
       </div>
 
-      <!-- 滿額開關 -->
-      <div class="cap-toggles-box" id="capTogglesBox">
+      <div class="cap-toggles-box">
         <div class="cap-toggles-title">
           <span>🎯 本月活動滿額開關（勾選＝已滿額，自動降級排序並改推順位下一張）</span>
           <span style="font-size:12px;color:#64748b;" id="capToggleHint"></span>
@@ -559,7 +447,6 @@
         <div class="cap-toggles-list" id="capTogglesList"></div>
       </div>
 
-      <!-- 歷史搜尋紀錄 -->
       <div class="history-head">
         <span id="historyTitle">🕘 歷史搜尋紀錄</span>
         <button class="clear-link" type="button" id="clearHistoryBtn">清除紀錄</button>
@@ -567,24 +454,22 @@
       <div class="history-chips" id="historyChips"></div>
     </div>
 
-    <!-- 現場可用支付方式（可複選） -->
-    <div id="merchantPayPanel"></div>
-
-    <!-- 方案 A：提醒事項獨立置頂區（只有跟目前搜尋／篩選通路相關時才出現，不佔 #1 名次） -->
+    <div id="matchChipsContainer"></div>
+    <div id="merchantInfoContainer"></div>
+    <div id="payPillsContainer"></div>
     <div id="reminderContainer"></div>
-
-    <!-- 一般回饋排行區 -->
     <div id="resultsContainer"></div>
   </div>
 
   <script>
     const STORAGE_KEYS = {
       gasUrl: 'card_calc_gas_url_v2',
+      gasUrlLegacy: 'card_calc_gas_url',
       history: 'card_calc_history_v2',
+      historyLegacy: 'card_calc_history',
       capToggles: 'card_calc_cap_toggles_v2'
     };
 
-    // 通路同義詞群組（解決 7-ELEVEN 與 7-11、統一超商 對不上的問題）
     const MERCHANT_ALIASES = [
       ['7-eleven', '7-11', '711', '統一超商', '小七', '超商'],
       ['familymart', '全家', '全家便利商店', '超商'],
@@ -595,107 +480,21 @@
       ['大江', '大江購物中心', 'twqr', '台灣pay']
     ];
 
-    const DEFAULT_PAY_LINKS = [
-      { payment: '玉山Wallet', linked_source: '玉山大江聯名卡／玉山金融卡', note: '綁定玉山大江聯名卡支援 TWQR／台灣 Pay 通路活動與大江館內優惠（館外一般消費0.2%玉山e point）。' },
-      { payment: 'Pi 拍錢包', linked_source: '信用卡／銀行帳戶', note: '主打停車費繳納、指定超商與網購通路（常搭配玉山Pi卡）。' },
-      { payment: 'icash Pay', linked_source: 'uniopen 聯名卡／台新帳戶', note: '統一集團通路與自動加值優先確認是否已達本月回饋上限。' },
-      { payment: 'LINE Pay', linked_source: '永豐 DAWHO／國泰 CUBE／富邦J卡', note: '若主力卡已滿額，自動依排序改用下一順位卡片結帳。' },
-      { payment: '台新Pay', linked_source: '台新 Richart 卡', note: '超商與指定實體通路備援首選。' }
-    ];
-
     const DEFAULT_CAP_TOGGLES = [
       { toggle_id: 'UNIOPEN_ICASH_10', label: 'uniopen icash2.0 自動加值 10%', is_capped: false, keywords: ['uniopen', 'icash2.0', '自動加值'] },
       { toggle_id: 'UNIOPEN_BONUS_4', label: 'uniopen 4% 加碼', is_capped: false, keywords: ['uniopen', '4%'] }
     ];
 
-    const DEFAULT_SCHEMES = [
-      {
-        scheme_id: 'S01',
-        scheme_name: 'uniopen 聯名卡 — icash2.0 自動加值 10%',
-        category: '超商量販',
-        sub_category: '超商',
-        merchants: ['7-ELEVEN', '7-11', '統一超商', '統一時代', '康是美', '家樂福'],
-        payments: ['icash Pay', 'icash2.0'],
-        rate: 10,
-        start_date: '2026/01/01',
-        end_date: '2026/12/31',
-        note: '需登錄且有每月回饋上限，滿額後請勾選上方開關自動降級排序。',
-        toggle_ids: ['UNIOPEN_ICASH_10']
-      },
-      {
-        scheme_id: 'S02',
-        scheme_name: 'uniopen 聯名卡 — 統一集團 4% 加碼',
-        category: '超商量販',
-        sub_category: '超商',
-        merchants: ['7-ELEVEN', '7-11', '統一超商', '統一時代', '星巴克', '康是美'],
-        payments: ['實體卡', 'icash Pay', 'OPEN錢包'],
-        rate: 4,
-        start_date: '2026/01/01',
-        end_date: '2026/12/31',
-        note: '4% 加碼達上限後請勾選上方開關。',
-        toggle_ids: ['UNIOPEN_BONUS_4']
-      },
-      {
-        scheme_id: 'S03',
-        scheme_name: '台新 Richart 卡 — 台新Pay',
-        category: '超商量販',
-        sub_category: '超商',
-        merchants: ['7-ELEVEN', '7-11', '全家', '萊爾富', 'OK超商', '統一時代'],
-        payments: ['台新Pay'],
-        rate: 3.8,
-        start_date: '2026/01/01',
-        end_date: '2026/12/31',
-        note: 'uniopen 額滿時自動遞補至第一順位。',
-        toggle_ids: []
-      },
-      {
-        scheme_id: 'S04',
-        scheme_name: '國泰 CUBE — 集精選',
-        category: '超商量販',
-        sub_category: '超商',
-        merchants: ['7-ELEVEN', '7-11', '全家', '全聯', '台灣中油加油站(直營)', '博客來'],
-        payments: ['實體卡', 'Apple Pay', 'LINE Pay'],
-        rate: 2,
-        start_date: '2026/01/01',
-        end_date: '2026/12/31',
-        note: '切換「集精選」權益無上限。',
-        toggle_ids: []
-      },
-      {
-        scheme_id: 'R01',
-        scheme_name: '玉山Wallet — 玉山特店/TWQR活動提醒',
-        category: '行動支付提醒',
-        sub_category: 'TWQR/大江',
-        merchants: ['大江購物中心', 'TWQR', '台灣Pay', '玉山特店', '7-ELEVEN', '7-11', '全家', '萬家福', '台灣中油加油站(直營)'],
-        payments: ['玉山Wallet'],
-        rate: 0,
-        start_date: '2026/01/01',
-        end_date: '2027/12/31',
-        note: '本列為提醒卡片：可綁定你的「玉山大江聯名卡」，支援 TWQR／台灣 Pay 通路優惠及電子支付專屬活動（大江館內享餐飲/影城聯名優惠，館外一般消費0.2%玉山e point）。',
-        is_reminder: true
-      },
-      {
-        scheme_id: 'R02',
-        scheme_name: 'Pi 拍錢包 — 停車/超商/網購活動提醒',
-        category: '行動支付提醒',
-        sub_category: '停車/超商/網購',
-        merchants: ['路邊停車', '停車費', '7-ELEVEN', '7-11', '全家', 'PChome', '博客來', '全國加油站'],
-        payments: ['Pi 拍錢包'],
-        rate: 0,
-        start_date: '2026/01/01',
-        end_date: '2027/12/31',
-        note: '本列為提醒卡片：Pi 拍錢包常用於路邊停車費繳納、指定超商與網購消費，結帳前可確認是否有當期加碼活動。',
-        is_reminder: true
-      }
-    ];
-
     let state = {
-      schemes: [...DEFAULT_SCHEMES],
-      payLinks: [...DEFAULT_PAY_LINKS],
+      merchants: [],       // 完整通路清單（來自 GAS merchants 或從 schemes 彙整）
+      schemes: [],         // 方案清單
+      payments: [],        // 完整支付方式清單（保留原本 26 種）
+      payLinks: [],
       capToggles: loadLocalCapToggles(),
       history: loadHistory(),
+      selectedMerchant: '',
       selectedPayPills: new Set(),
-      gasUrl: localStorage.getItem(STORAGE_KEYS.gasUrl) || ''
+      gasUrl: localStorage.getItem(STORAGE_KEYS.gasUrl) || localStorage.getItem(STORAGE_KEYS.gasUrlLegacy) || ''
     };
 
     const els = {
@@ -704,7 +503,9 @@
       syncStatus: document.getElementById('syncStatus'),
       catFilter: document.getElementById('catFilter'),
       subCatFilter: document.getElementById('subCatFilter'),
+      merchantWrap: document.getElementById('merchantWrap'),
       merchantInput: document.getElementById('merchantInput'),
+      clearMerchantBtn: document.getElementById('clearMerchantBtn'),
       payFilter: document.getElementById('payFilter'),
       amountInput: document.getElementById('amountInput'),
       payLinkHint: document.getElementById('payLinkHint'),
@@ -713,18 +514,34 @@
       historyTitle: document.getElementById('historyTitle'),
       historyChips: document.getElementById('historyChips'),
       clearHistoryBtn: document.getElementById('clearHistoryBtn'),
-      merchantPayPanel: document.getElementById('merchantPayPanel'),
+      matchChipsContainer: document.getElementById('matchChipsContainer'),
+      merchantInfoContainer: document.getElementById('merchantInfoContainer'),
+      payPillsContainer: document.getElementById('payPillsContainer'),
       reminderContainer: document.getElementById('reminderContainer'),
       resultsContainer: document.getElementById('resultsContainer')
     };
 
     function loadHistory() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
+      for (const k of [STORAGE_KEYS.history, STORAGE_KEYS.historyLegacy]) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+        } catch (_) {}
       }
+      // 也嘗試掃描其他可能存歷史紀錄的 key
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.includes('history')) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(key));
+            if (Array.isArray(arr) && arr.length) return arr;
+          } catch (_) {}
+        }
+      }
+      return [];
     }
 
     function saveHistory(keyword) {
@@ -738,10 +555,7 @@
     function loadLocalCapToggles() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.capToggles) || '{}');
-        return DEFAULT_CAP_TOGGLES.map(t => ({
-          ...t,
-          is_capped: Boolean(saved[t.toggle_id])
-        }));
+        return DEFAULT_CAP_TOGGLES.map(t => ({ ...t, is_capped: Boolean(saved[t.toggle_id]) }));
       } catch (_) {
         return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
       }
@@ -755,10 +569,7 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function normalizeArray(val) {
@@ -767,29 +578,45 @@
       return String(val).split(/[,、\/;|]/).map(x => x.trim()).filter(Boolean);
     }
 
+    function normalizeMerchant(raw) {
+      if (typeof raw === 'string') {
+        return { name: raw.trim(), category: '', sub_category: '', payments: [], note: '' };
+      }
+      const name = String(raw.merchant_name || raw.name || raw.title || raw.merchant || '').trim();
+      const payments = normalizeArray(raw.payments || raw.payment_methods || raw.available_payments || raw.pay_methods || raw.payment);
+      return {
+        name,
+        category: String(raw.category || raw.big_cat || '').trim(),
+        sub_category: String(raw.sub_category || raw.small_cat || '').trim(),
+        payments,
+        note: String(raw.note || raw.remark || raw.description || '').trim()
+      };
+    }
+
     function normalizeScheme(raw) {
-      const name = raw.scheme_name || raw.name || raw.title || '';
-      const note = raw.note || raw.tip || raw.reminder || raw.description || '';
+      const name = String(raw.scheme_name || raw.name || raw.title || '').trim();
+      const note = String(raw.note || raw.tip || raw.reminder || raw.description || '').trim();
       const merchants = normalizeArray(raw.merchants || raw.merchant || raw.channels || raw.channel);
-      const payments = normalizeArray(raw.payments || raw.payment || raw.pay_method);
-      const rateNum = parseFloat(String(raw.rate ?? raw.effectiveRate ?? raw.reward_rate ?? 0).replace('%', ''));
+      const payments = normalizeArray(raw.payments || raw.payment_methods || raw.pay_methods || raw.payment);
+      let rateNum = parseFloat(String(raw.rate ?? raw.effectiveRate ?? raw.reward_rate ?? raw.max_rate ?? 0).replace('%', ''));
+      if (!Number.isFinite(rateNum)) rateNum = 0;
+      // 若標題明確寫 (30%) 且 rate 為 0.3，避免誤判（保留原本數值若為百分比）
       return {
         scheme_id: raw.scheme_id || raw.id || name,
         scheme_name: name,
-        category: raw.category || raw.big_cat || '',
-        sub_category: raw.sub_category || raw.small_cat || '',
+        category: String(raw.category || raw.big_cat || '').trim(),
+        sub_category: String(raw.sub_category || raw.small_cat || '').trim(),
         merchants,
         payments,
-        rate: Number.isFinite(rateNum) ? rateNum : 0,
-        start_date: raw.start_date || '',
-        end_date: raw.end_date || '',
+        rate: rateNum,
+        start_date: String(raw.start_date || '').trim(),
+        end_date: String(raw.end_date || '').trim(),
         note,
         toggle_ids: normalizeArray(raw.toggle_ids || raw.toggle_id),
         is_reminder: Boolean(raw.is_reminder)
       };
     }
 
-    // 展開關鍵字同義詞（例如 7-ELEVEN -> ['7-eleven','7-11','711','統一超商','小七','超商']）
     function expandKeywordAliases(kw) {
       const base = (kw || '').trim().toLowerCase();
       if (!base) return [];
@@ -802,7 +629,6 @@
       return [...set];
     }
 
-    // 判斷是否為「提醒卡片」
     function isReminderScheme(s) {
       if (s.is_reminder) return true;
       const title = s.scheme_name || '';
@@ -810,7 +636,6 @@
       return title.includes('提醒') || note.includes('本列為提醒卡片');
     }
 
-    // 判斷提醒是否與當前查詢條件相關（支援同義詞，未篩選時不顯示）
     function isReminderRelated(s, { cat, subCat, keyword, pay }) {
       const hasAnyFilter = Boolean(cat || subCat || keyword || pay || state.selectedPayPills.size > 0);
       if (!hasAnyFilter) return false;
@@ -818,35 +643,20 @@
       if (keyword) {
         const kwList = expandKeywordAliases(keyword);
         const hay = [s.scheme_name, s.category, s.sub_category, s.note, ...s.merchants, ...s.payments].join(' ').toLowerCase();
-        const hit = kwList.some(k => hay.includes(k));
-        if (!hit) return false;
+        if (!kwList.some(k => hay.includes(k))) return false;
       }
-
-      if (pay) {
-        const payMatch = s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()));
-        if (!payMatch) return false;
-      }
-
-      if (state.selectedPayPills.size > 0) {
-        const pillMatch = s.payments.some(p => state.selectedPayPills.has(p));
-        if (!pillMatch) return false;
-      }
-
+      if (pay && !s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()))) return false;
+      if (state.selectedPayPills.size > 0 && !s.payments.some(p => state.selectedPayPills.has(p))) return false;
       if (cat && s.category && s.category !== cat && s.category !== '行動支付提醒') return false;
       if (subCat && s.sub_category && s.sub_category !== subCat) return false;
-
       return true;
     }
 
-    // 判斷一般方案是否符合目前篩選條件
-    function matchesFilters(s, { cat, subCat, keyword, pay }) {
+    function matchesSchemeFilters(s, { cat, subCat, keyword, pay }) {
       if (cat && s.category !== cat) return false;
       if (subCat && s.sub_category !== subCat) return false;
       if (pay && !s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()))) return false;
-      if (state.selectedPayPills.size > 0) {
-        const pillMatch = s.payments.some(p => state.selectedPayPills.has(p));
-        if (!pillMatch) return false;
-      }
+      if (state.selectedPayPills.size > 0 && !s.payments.some(p => state.selectedPayPills.has(p))) return false;
       if (keyword) {
         const kwList = expandKeywordAliases(keyword);
         const hay = [s.scheme_name, s.category, s.sub_category, s.note, ...s.merchants, ...s.payments].join(' ').toLowerCase();
@@ -871,28 +681,43 @@
     function getPayLinkForPayments(payments) {
       if (!payments || !payments.length) return null;
       for (const p of payments) {
-        const found = state.payLinks.find(x => x.payment === p || p.includes(x.payment));
+        const found = state.payLinks.find(x => (x.payment || x.name) === p || p.includes(x.payment || x.name || ''));
         if (found) return found;
       }
       return null;
     }
 
     function populateFilters() {
-      const cats = [...new Set(state.schemes.map(s => s.category).filter(Boolean))].sort();
-      const subCats = [...new Set(state.schemes.map(s => s.sub_category).filter(Boolean))].sort();
-      const pays = [...new Set(state.schemes.flatMap(s => s.payments).filter(Boolean))].sort();
+      const cats = new Set();
+      const subCats = new Set();
+      const pays = new Set(state.payments);
+
+      state.merchants.forEach(m => {
+        if (m.category) cats.add(m.category);
+        if (m.sub_category) subCats.add(m.sub_category);
+        m.payments.forEach(p => pays.add(p));
+      });
+      state.schemes.forEach(s => {
+        if (s.category) cats.add(s.category);
+        if (s.sub_category) subCats.add(s.sub_category);
+        s.payments.forEach(p => pays.add(p));
+      });
+      state.payLinks.forEach(pl => {
+        const p = pl.payment || pl.name;
+        if (p) pays.add(p);
+      });
 
       const prevCat = els.catFilter.value;
       const prevSub = els.subCatFilter.value;
       const prevPay = els.payFilter.value;
 
-      els.catFilter.innerHTML = `<option value="">全部大類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      els.subCatFilter.innerHTML = `<option value="">全部小類</option>` + subCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      els.payFilter.innerHTML = `<option value="">全部支付方式</option>` + pays.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      els.catFilter.innerHTML = `<option value="">全部大類</option>` + [...cats].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      els.subCatFilter.innerHTML = `<option value="">全部小類</option>` + [...subCats].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      els.payFilter.innerHTML = `<option value="">全部支付方式</option>` + [...pays].sort().map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
 
-      if (cats.includes(prevCat)) els.catFilter.value = prevCat;
-      if (subCats.includes(prevSub)) els.subCatFilter.value = prevSub;
-      if (pays.includes(prevPay)) els.payFilter.value = prevPay;
+      if (cats.has(prevCat)) els.catFilter.value = prevCat;
+      if (subCats.has(prevSub)) els.subCatFilter.value = prevSub;
+      if (pays.has(prevPay)) els.payFilter.value = prevPay;
     }
 
     function renderCapToggles() {
@@ -918,7 +743,7 @@
               await fetch(`${state.gasUrl}${sep}action=setCapToggle&toggle_id=${encodeURIComponent(id)}&is_capped=${checked}`);
               els.capToggleHint.textContent = '已同步至試算表';
             } catch (_) {
-              els.capToggleHint.textContent = '已本機儲存（雲端同步略過）';
+              els.capToggleHint.textContent = '已本機儲存';
             }
           }
         });
@@ -933,12 +758,19 @@
       `).join('');
       els.historyChips.querySelectorAll('.chip').forEach(btn => {
         btn.addEventListener('click', () => {
-          els.merchantInput.value = btn.getAttribute('data-kw');
+          const kwVal = btn.getAttribute('data-kw');
+          els.merchantInput.value = kwVal;
+          state.selectedMerchant = kwVal;
           state.selectedPayPills.clear();
+          syncClearBtn();
           renderHistory();
           renderResults();
         });
       });
+    }
+
+    function syncClearBtn() {
+      els.merchantWrap.classList.toggle('has-value', Boolean(els.merchantInput.value.trim()));
     }
 
     function updatePayLinkHint() {
@@ -947,38 +779,98 @@
         els.payLinkHint.textContent = '選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。';
         return;
       }
-      const pl = state.payLinks.find(x => x.payment === pay);
+      const pl = state.payLinks.find(x => (x.payment || x.name) === pay);
       if (pl) {
-        els.payLinkHint.innerHTML = `<b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}`;
+        els.payLinkHint.innerHTML = `<b>${escapeHtml(pl.payment || pl.name)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source || '')}</b>）— ${escapeHtml(pl.note || '')}`;
       } else {
         els.payLinkHint.textContent = `已選擇 ${pay}（Pay_Links 尚無專屬備註）`;
       }
     }
 
-    function renderMerchantPayPanel(keyword) {
-      const allPays = [...new Set(state.schemes.flatMap(s => s.payments).filter(Boolean))].sort();
-      if (!keyword) {
-        els.merchantPayPanel.innerHTML = '';
-        return;
-      }
-      els.merchantPayPanel.innerHTML = `
-        <div class="pay-pills-box">
-          <div class="pay-pills-title">💳 手動選擇現場可用支付方式（可複選） <span style="font-weight:400;color:#64748b;">預設全不勾：顯示此通路所有可能回饋方案，點選下方支付可即時過濾</span></div>
-          <div class="pay-pills-list">
-            ${allPays.map(p => `
-              <button type="button" class="pay-pill ${state.selectedPayPills.has(p) ? 'active' : ''}" data-pay="${escapeHtml(p)}">${escapeHtml(p)}</button>
+    function renderMerchantMatchesAndInfo(filters) {
+      const { cat, subCat, keyword } = filters;
+      const kwList = expandKeywordAliases(keyword);
+
+      const matchedMerchants = state.merchants.filter(m => {
+        if (cat && m.category && m.category !== cat) return false;
+        if (subCat && m.sub_category && m.sub_category !== subCat) return false;
+        if (keyword) {
+          const hay = (m.name + ' ' + m.category + ' ' + m.sub_category + ' ' + m.note).toLowerCase();
+          return kwList.some(k => hay.includes(k));
+        }
+        return Boolean(cat || subCat);
+      });
+
+      if (keyword || cat || subCat) {
+        const shown = matchedMerchants.slice(0, 24);
+        els.matchChipsContainer.innerHTML = `
+          <div class="match-chips-box">
+            <div class="match-chips-title">篩選結果（共 ${matchedMerchants.length} 筆，點選即可查詢並加入歷史）</div>
+            ${shown.map(m => `
+              <button type="button" class="match-chip ${state.selectedMerchant === m.name ? 'selected' : ''}" data-m="${escapeHtml(m.name)}">${escapeHtml(m.name)}</button>
             `).join('')}
           </div>
-        </div>
-      `;
-      els.merchantPayPanel.querySelectorAll('.pay-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = btn.getAttribute('data-pay');
-          if (state.selectedPayPills.has(p)) state.selectedPayPills.delete(p);
-          else state.selectedPayPills.add(p);
-          renderResults();
+        `;
+        els.matchChipsContainer.querySelectorAll('.match-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mName = btn.getAttribute('data-m');
+            els.merchantInput.value = mName;
+            state.selectedMerchant = mName;
+            state.selectedPayPills.clear();
+            syncClearBtn();
+            saveHistory(mName);
+            renderResults();
+          });
         });
-      });
+      } else {
+        els.matchChipsContainer.innerHTML = '';
+      }
+
+      const activeMerchant = state.merchants.find(m => m.name === (state.selectedMerchant || keyword));
+      if (activeMerchant) {
+        els.merchantInfoContainer.innerHTML = `
+          <div class="merchant-info-box">
+            <div class="merchant-info-title">
+              <span>${escapeHtml(activeMerchant.name)}</span>
+              ${activeMerchant.category ? `<span class="tag-gray">${escapeHtml(activeMerchant.category)}</span>` : ''}
+              ${activeMerchant.sub_category ? `<span class="tag-gray">${escapeHtml(activeMerchant.sub_category)}</span>` : ''}
+            </div>
+            ${activeMerchant.note ? `<div style="font-size:13px;color:#475569;">${escapeHtml(activeMerchant.note)}</div>` : ''}
+          </div>
+        `;
+      } else {
+        els.merchantInfoContainer.innerHTML = '';
+      }
+
+      // 行動支付 pills（優先顯示該通路可用支付，否則顯示全部已同步的支付方式，確保 26 種支付都在）
+      const allPays = new Set(state.payments);
+      state.schemes.forEach(s => s.payments.forEach(p => allPays.add(p)));
+      const pillList = (activeMerchant && activeMerchant.payments.length)
+        ? [...new Set([...activeMerchant.payments, ...allPays])]
+        : [...allPays];
+
+      if (pillList.length && (keyword || cat || subCat)) {
+        els.payPillsContainer.innerHTML = `
+          <div class="pay-pills-box">
+            <div class="pay-pills-title">💳 手動選擇現場可用支付方式（可複選，共 ${pillList.length} 種） <span style="font-weight:400;color:#64748b;">預設全不勾：顯示所有可能回饋方案</span></div>
+            <div class="pay-pills-list">
+              ${pillList.sort().map(p => `
+                <button type="button" class="pay-pill ${state.selectedPayPills.has(p) ? 'active' : ''}" data-pay="${escapeHtml(p)}">${escapeHtml(p)}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        els.payPillsContainer.querySelectorAll('.pay-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.getAttribute('data-pay');
+            if (state.selectedPayPills.has(p)) state.selectedPayPills.delete(p);
+            else state.selectedPayPills.add(p);
+            renderResults();
+          });
+        });
+      } else {
+        els.payPillsContainer.innerHTML = '';
+      }
     }
 
     function renderResults() {
@@ -990,22 +882,18 @@
       };
       const amount = parseFloat(els.amountInput.value) || 0;
 
-      renderMerchantPayPanel(filters.keyword);
+      renderMerchantMatchesAndInfo(filters);
 
-      // 1. 拆出「相關提醒卡片」：只有跟目前篩選/通路有關時才出現（含同義詞比對）
-      const reminderItems = state.schemes
-        .filter(s => isReminderScheme(s) && isReminderRelated(s, filters));
+      const reminderItems = state.schemes.filter(s => isReminderScheme(s) && isReminderRelated(s, filters));
 
-      // 2. 一般回饋卡片
       const normalItems = state.schemes
-        .filter(s => !isReminderScheme(s) && matchesFilters(s, filters))
+        .filter(s => !isReminderScheme(s) && matchesSchemeFilters(s, filters))
         .map(s => ({ ...s, isCapped: isSchemeCappedByToggle(s) }))
         .sort((a, b) => {
           if (a.isCapped !== b.isCapped) return a.isCapped ? 1 : -1;
           return (b.rate || 0) - (a.rate || 0);
         });
 
-      // 渲染方案 A：獨立置頂提醒橫幅
       if (reminderItems.length > 0) {
         els.reminderContainer.innerHTML = `
           <div class="reminder-banner">
@@ -1014,7 +902,6 @@
               <span style="font-size:12px;font-weight:600;color:#c2410c;">不影響下方回饋率排行</span>
             </div>
             ${reminderItems.map(r => {
-              const pl = getPayLinkForPayments(r.payments);
               const dateText = (r.start_date && r.end_date) ? `${r.start_date} ~ ${r.end_date}` : '';
               return `
                 <div class="reminder-item">
@@ -1022,7 +909,6 @@
                     <span class="reminder-name">${escapeHtml(r.scheme_name)}</span>
                     ${dateText ? `<span class="reminder-badge">📅 ${escapeHtml(dateText)}</span>` : ''}
                   </div>
-                  ${pl ? `<div class="reminder-paylink">🔗 <b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}</div>` : ''}
                   ${r.note ? `<div class="reminder-note">${escapeHtml(r.note)}</div>` : ''}
                 </div>
               `;
@@ -1033,7 +919,6 @@
         els.reminderContainer.innerHTML = '';
       }
 
-      // 渲染一般回饋排行卡片
       if (!normalItems.length) {
         els.resultsContainer.innerHTML = `<div class="empty-state">找不到符合條件的回饋方案，請試著清空篩選或換個關鍵字。</div>`;
         return;
@@ -1059,7 +944,7 @@
                 ${estReward !== null ? `<div class="rate-amount">預估回饋約 $${estReward}</div>` : ''}
               </div>
             </div>
-            ${pl ? `<div class="box-green">🔗 <b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}</div>` : ''}
+            ${pl ? `<div class="box-green">🔗 <b>${escapeHtml(pl.payment || pl.name)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source || '')}</b>）— ${escapeHtml(pl.note || '')}</div>` : ''}
             ${s.note ? `<div class="box-amber">💡 提醒：${escapeHtml(s.note)}</div>` : ''}
           </div>
         `;
@@ -1080,12 +965,43 @@
         const res = await fetch(`${url}${sep}action=getAll`);
         const json = await res.json();
         const data = json.data || json;
+
         if (Array.isArray(data.schemes) && data.schemes.length) {
           state.schemes = data.schemes.map(normalizeScheme);
         }
+        if (Array.isArray(data.merchants) && data.merchants.length) {
+          state.merchants = data.merchants.map(normalizeMerchant).filter(m => m.name);
+        } else {
+          // 若 GAS 沒單獨回傳 merchants，從 schemes 彙整
+          const map = new Map();
+          state.schemes.forEach(s => {
+            s.merchants.forEach(mName => {
+              if (!map.has(mName)) {
+                map.set(mName, { name: mName, category: s.category, sub_category: s.sub_category, payments: [...s.payments], note: '' });
+              }
+            });
+          });
+          state.merchants = [...map.values()];
+        }
+
+        const paySet = new Set();
+        if (Array.isArray(data.payments)) {
+          data.payments.forEach(p => {
+            const name = typeof p === 'string' ? p : (p.payment || p.name || '');
+            if (name) paySet.add(String(name).trim());
+          });
+        }
         if (Array.isArray(data.payLinks) && data.payLinks.length) {
           state.payLinks = data.payLinks;
+          data.payLinks.forEach(pl => {
+            const name = pl.payment || pl.name || '';
+            if (name) paySet.add(String(name).trim());
+          });
         }
+        state.schemes.forEach(s => s.payments.forEach(p => paySet.add(p)));
+        state.merchants.forEach(m => m.payments.forEach(p => paySet.add(p)));
+        state.payments = [...paySet];
+
         if (Array.isArray(data.capToggles) && data.capToggles.length) {
           state.capToggles = data.capToggles.map(t => ({
             toggle_id: t.toggle_id || t.id,
@@ -1095,23 +1011,38 @@
           }));
           saveLocalCapToggles();
         }
+
         populateFilters();
         renderCapToggles();
+        renderHistory();
+        updatePayLinkHint();
         renderResults();
-        els.syncStatus.textContent = `已同步 ${state.schemes.length} 筆方案 / ${state.payLinks.length} 筆支付設定`;
+        els.syncStatus.textContent = `已同步 ${state.merchants.length} 個通路 / ${state.schemes.length} 個方案 / ${state.payments.length} 種支付`;
       } catch (err) {
-        els.syncStatus.textContent = '同步失敗，目前顯示預設資料';
+        els.syncStatus.textContent = '同步失敗，請檢查 GAS 網址或權限';
       }
     }
 
-    // 綁定事件
     els.gasUrlInput.value = state.gasUrl;
     els.syncBtn.addEventListener('click', syncFromGas);
     [els.catFilter, els.subCatFilter, els.payFilter, els.amountInput].forEach(el => {
       el.addEventListener('change', () => { updatePayLinkHint(); renderResults(); });
       el.addEventListener('input', () => { updatePayLinkHint(); renderResults(); });
     });
-    els.merchantInput.addEventListener('input', () => { renderHistory(); renderResults(); });
+    els.merchantInput.addEventListener('input', () => {
+      state.selectedMerchant = '';
+      syncClearBtn();
+      renderHistory();
+      renderResults();
+    });
+    els.clearMerchantBtn.addEventListener('click', () => {
+      els.merchantInput.value = '';
+      state.selectedMerchant = '';
+      state.selectedPayPills.clear();
+      syncClearBtn();
+      renderHistory();
+      renderResults();
+    });
     els.merchantInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') saveHistory(els.merchantInput.value);
     });
@@ -1124,12 +1055,13 @@
       renderHistory();
     });
 
-    // 初始化
     populateFilters();
     renderCapToggles();
     renderHistory();
+    syncClearBtn();
     updatePayLinkHint();
     renderResults();
+    if (state.gasUrl) syncFromGas();
   </script>
 </body>
 </html>
