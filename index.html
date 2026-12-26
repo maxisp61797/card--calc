@@ -6,348 +6,185 @@
   <title>信用卡與行動支付回饋試算器</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f6fb;
       --card: #ffffff;
+      --border: #d8e1ee;
       --text: #1e293b;
       --muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --border: #cbd5e1;
-      --panel-border: #e2e8f0;
-      --accent-bg: #eff6ff;
-      --note-bg: #fff7ed;
-      --note-text: #c2410c;
-      --note-border: #fed7aa;
-      --link-bg: #f0fdf4;
-      --link-text: #166534;
-      --link-border: #bbf7d0;
-      --success: #059669;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber-bg: #fff7ed;
+      --amber-border: #fdba74;
+      --amber-text: #9a3412;
+      --amber-title: #c2410c;
+      --chip-bg: #fef9c3;
+      --chip-border: #facc15;
+      --chip-text: #854d0e;
+      --chip-active: #eab308;
+      --capped-bg: #f8fafc;
+      --capped-border: #cbd5e1;
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      padding: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
     }
 
-    h1 { margin: 0; font-size: 1.35rem; }
-
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .status-bar { font-size: 0.85rem; color: var(--muted); }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .sync-status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn-green {
+      background: #059669;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-green:hover { background: #047857; }
 
     .panel {
       background: var(--card);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    .loading-box {
-      display: none;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: var(--accent-bg);
-      border: 1px solid #bfdbfe;
-    }
-
-    .loading-box.show { display: block; }
-
-    .loading-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #1e40af;
-      margin-bottom: 8px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #dbeafe;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #2563eb, #3b82f6);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .config-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .config-row input { flex: 1; min-width: 240px; }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    label, .section-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-
-    input[type="text"], input[type="url"], input[type="number"], select {
-      font-family: inherit;
-      font-size: 0.95rem;
-      padding: 10px 12px;
-      border-radius: 8px;
       border: 1px solid var(--border);
-      width: 100%;
-      background: #fff;
-      color: var(--text);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
 
-    .input-clear-wrap { position: relative; display: flex; align-items: center; }
-    .input-clear-wrap input[type="text"] { padding-right: 36px; }
-
-    .btn-clear-input {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 0.85rem;
-      line-height: 1;
-      display: none;
+    .gas-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      justify-content: center;
+      margin-top: 6px;
     }
-
-    .btn-clear-input:hover { background: #cbd5e1; color: #0f172a; }
-    .btn-clear-input.show { display: inline-flex; }
-
-    button {
-      font-family: inherit;
-      font-size: 0.9rem;
-      padding: 9px 14px;
-      border-radius: 8px;
+    .gas-row input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-primary {
       background: var(--primary);
       color: #fff;
       border: none;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      white-space: nowrap;
     }
-
-    button:hover { background: var(--primary-hover); }
-    button.secondary { background: #e2e8f0; color: #1e293b; }
-    button.secondary:hover { background: #cbd5e1; }
-    button.success-btn { background: var(--success); }
-    button.success-btn:hover { background: #047857; }
-
-    .picker-wrap { position: relative; }
-
-    .picker-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
       background: #fff;
       color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 500;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .picker-box:hover, .picker-box.open {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
-    }
-
-    .picker-popover {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      min-width: 280px;
-      background: #fff;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px;
-      z-index: 30;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-    }
-
-    .picker-popover.show { display: block; }
-
-    .rect-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .rect-btn {
-      padding: 7px 12px;
-      font-size: 0.86rem;
-      border-radius: 6px;
-      background: #f8fafc;
-      color: #334155;
-      border: 1px solid var(--border);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-
-    .rect-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
-    .rect-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .rect-btn.sub-active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .rect-btn.store-active { background: var(--success); color: #fff; border-color: var(--success); }
-
-    .rect-btn.history-btn {
-      background: #fefce8;
-      border-color: #fde047;
-      color: #854d0e;
-    }
-
-    .rect-btn.history-btn:hover,
-    .rect-btn.history-btn.store-active {
-      background: #eab308;
-      border-color: #ca8a04;
-      color: #fff;
-    }
-
-    .rect-group { margin-bottom: 14px; }
-
-    .search-match-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .btn-expand-toggle {
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-expand-toggle:hover { background: #dbeafe; }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .link-clear {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.8rem;
-      padding: 2px 6px;
-      text-decoration: underline;
-    }
-
-    .link-clear:hover { background: none; color: #dc2626; }
-
-    .add-panel { display: none; border: 2px solid #bfdbfe; background: #f8fafc; }
-    .add-panel.show { display: block; }
-
-    .pay-check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-
-    .pay-check-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       padding: 6px 12px;
-      border-radius: 6px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      user-select: none;
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
     }
 
-    .pay-check-item input { width: auto; margin: 0; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
 
-    .pay-link-banner {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--link-bg);
-      border: 1px solid var(--link-border);
-      color: var(--link-text);
-      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
     }
 
-    .pay-link-banner.empty-hint {
+    .paylink-hint {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
       background: #f8fafc;
-      border-color: var(--panel-border);
-      color: var(--muted);
+      font-size: 13px;
+      color: #475569;
+      min-height: 44px;
     }
 
-    .pay-link-title { font-weight: 700; margin-bottom: 2px; }
-
-    .location-warning-box {
-      display: none;
-      margin-bottom: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      font-size: 0.88rem;
-      line-height: 1.55;
-    }
-
-    /* 外掛式滿額開關區 */
+    /* 滿額開關區 */
     .cap-toggles-box {
-      margin-top: 12px;
-      padding: 10px 12px;
       background: #f8fafc;
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
     .cap-toggles-title {
-      font-size: 0.83rem;
+      font-size: 13px;
       font-weight: 700;
       color: #334155;
       margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
     .cap-toggles-list {
       display: flex;
@@ -358,1903 +195,795 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
-      border-radius: 6px;
       background: #fff;
       border: 1px solid var(--border);
-      font-size: 0.84rem;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: #1e293b;
       cursor: pointer;
       user-select: none;
-      transition: all 0.12s;
+      transition: all 0.15s ease;
     }
-    .cap-toggle-item input { width: auto; margin: 0; }
-    .cap-toggle-item.is-capped {
-      background: #f1f5f9;
-      border-style: dashed;
-      color: #64748b;
-    }
-
-    .tag.capped-tag {
-      background: #fee2e2;
+    .cap-toggle-item.active {
+      background: #fef2f2;
+      border-color: #f87171;
       color: #b91c1c;
-      border: 1px solid #fecaca;
-      font-weight: 700;
+    }
+    .cap-toggle-item input {
+      width: auto;
+      margin: 0;
+      accent-color: #dc2626;
+      cursor: pointer;
     }
 
-    .result-card.capped-scheme {
-      opacity: 0.52;
-      background: #f8fafc;
-      border-style: dashed;
+    /* 歷史紀錄 */
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
     }
-    .result-card.capped-scheme .rate-badge {
+    .clear-link {
+      font-size: 12px;
       color: var(--muted);
-      text-decoration: line-through;
-      font-size: 1rem;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
     }
-
-    .tag.custom-store-tag {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-      font-weight: 700;
-    }
-
-    .tag.nfc-tag {
-      background: #e0e7ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
-      font-weight: 700;
-    }
-
-    .btn-sm { padding: 5px 10px; font-size: 0.82rem; border-radius: 6px; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-warning { background: #d97706; color: #fff; }
-    .btn-warning:hover { background: #b45309; }
-
-    .custom-manage-list {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .custom-store-item {
+    .history-chips {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
       gap: 8px;
-      padding: 8px 10px;
+    }
+    .chip {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
       border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--panel-border);
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-
-    .store-summary {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 14px;
-      background: var(--accent-bg);
-      border-radius: 8px;
-      margin-bottom: 10px;
-      font-size: 0.92rem;
-    }
-
-    .store-pay-picker {
-      padding: 12px 14px;
-      background: #f8fafc;
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
-      margin-bottom: 14px;
-    }
-
-    .store-pay-picker-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #334155;
-    }
-
-    .store-pay-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-
-    .pay-chip-btn {
-      padding: 6px 11px;
-      font-size: 0.84rem;
-      border-radius: 999px;
-      background: #fff;
-      color: #334155;
-      border: 1px solid var(--border);
+      padding: 5px 11px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s;
+    }
+    .chip.active {
+      background: #eab308;
+      border-color: #ca8a04;
+      color: #fff;
     }
 
-    .pay-chip-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
-    .pay-chip-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .pay-chip-btn.sheet-hint:not(.selected) {
-      border-style: dashed;
-      border-color: #60a5fa;
-      color: #1d4ed8;
-      background: #eff6ff;
+    /* 方案 A：提醒事項置頂橫幅 */
+    .reminder-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
     }
-
-    .tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: #e2e8f0;
-      color: #334155;
-      margin-left: 4px;
-    }
-
-    .tag.min-spend-tag {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      font-weight: 600;
-    }
-
-    .tag.date-range-tag {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      font-weight: 600;
-    }
-
-    .tag.expiring-soon-tag {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fcd34d;
-      font-weight: 700;
-    }
-
-    .tag.expired-tag {
-      background: #f1f5f9;
-      color: #64748b;
-      border: 1px solid #cbd5e1;
-      font-weight: 700;
-    }
-
-    .tag.upcoming-tag {
-      background: #ede9fe;
-      color: #6d28d9;
-      border: 1px solid #ddd6fe;
-      font-weight: 700;
-    }
-
-    .result-card.expired-scheme {
-      opacity: 0.58;
-      background: #f8fafc;
-      border-style: dashed;
-    }
-
-    .result-card.expired-scheme .rate-badge {
-      color: var(--muted);
-      text-decoration: line-through;
-      font-size: 1rem;
-    }
-
-    .expired-toggle-bar {
+    .reminder-banner-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--amber-title);
+      margin-bottom: 8px;
       display: flex;
-      justify-content: flex-end;
       align-items: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
       gap: 8px;
     }
-
-    .tag.unmet-tag {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      font-weight: 700;
-    }
-
-    .result-card {
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+    .reminder-item {
       background: #fff;
+      border: 1px solid #fed7aa;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .reminder-item:last-child { margin-bottom: 0; }
+    .reminder-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .reminder-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #7c2d12;
+    }
+    .reminder-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: #ffedd5;
+      color: #c2410c;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .reminder-paylink {
+      font-size: 12px;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-top: 4px;
+    }
+    .reminder-note {
+      font-size: 13px;
+      color: var(--amber-text);
+      margin-top: 4px;
     }
 
-    .result-card.top-pick { border: 2px solid var(--primary); }
-    .result-card.unmet-spend { opacity: 0.72; background: #f8fafc; border-style: dashed; }
-
-    .result-header {
+    /* 結果卡片 */
+    .result-card {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 12px;
+      transition: opacity 0.15s ease;
+    }
+    .result-card.rank-1 {
+      border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+    .result-card.is-capped {
+      opacity: 0.62;
+      background: var(--capped-bg);
+      border-style: dashed;
+      border-color: #94a3b8;
+    }
+    .result-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: flex-start;
       gap: 12px;
       flex-wrap: wrap;
     }
-
-    .scheme-title { font-size: 1.05rem; font-weight: 700; }
-    .rate-badge { font-size: 1.15rem; font-weight: 700; color: var(--success); }
-    .result-card.unmet-spend .rate-badge { color: var(--muted); text-decoration: line-through; font-size: 1rem; }
-
-    .meta { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
-
-    .checkout-link-box {
-      margin-top: 8px;
-      padding: 8px 12px;
-      background: var(--link-bg);
-      color: var(--link-text);
-      border: 1px solid var(--link-border);
-      border-radius: 6px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-    }
-
-    .checkout-link-row + .checkout-link-row { margin-top: 4px; }
-
-    .scheme-note {
-      margin-top: 8px;
-      padding: 10px 12px;
-      background: var(--note-bg);
-      color: var(--note-text);
-      border: 1px solid var(--note-border);
-      border-radius: 6px;
-      font-size: 0.88rem;
-      line-height: 1.6;
-    }
-
-    .scheme-note.is-collapsible { cursor: pointer; }
-
-    .note-body.collapsed {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .note-toggle-btn {
-      display: inline-flex;
+    .result-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      margin-top: 6px;
-      padding: 3px 9px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border-radius: 4px;
-      background: #ffedd5;
-      color: #9a3412;
-      border: 1px solid #fdba74;
+      gap: 8px;
     }
-
-    .note-toggle-btn:hover { background: #fed7aa; color: #7c2d12; }
-    .note-line + .note-line { margin-top: 4px; }
-    .empty { text-align: center; padding: 28px; color: var(--muted); }
+    .result-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .date-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .capped-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .rate-wrap {
+      text-align: right;
+    }
+    .rate-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #059669;
+    }
+    .rate-amount {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .result-meta {
+      font-size: 13px;
+      color: #475569;
+      margin: 6px 0 8px;
+    }
+    .box-green {
+      background: var(--green-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: #065f46;
+      margin-top: 8px;
+    }
+    .box-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: #92400e;
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>💳 信用卡與行動支付回饋試算器</h1>
-      <div class="header-actions">
-        <span class="status-bar" id="statusText">尚未載入資料</span>
-        <button type="button" class="success-btn" id="btnToggleAdd">＋ 新增／管理自訂通路</button>
+    <div class="header">
+      <div class="header-title">💳 信用卡與行動支付回饋試算器</div>
+      <div class="header-right">
+        <span class="sync-status" id="syncStatus">使用內建預設資料</span>
+        <button class="btn-green" type="button" onclick="alert('若要新增或修改自訂通路，請在 Google 試算表 Schemes / Rules / Cap_Toggles 分頁編輯後按「重新同步資料」。')">＋ 新增／管理自訂通路</button>
       </div>
-    </header>
+    </div>
 
-    <section class="panel">
-      <label for="gasUrl">Google Apps Script Web App 網址</label>
-      <div class="config-row">
-        <input type="url" id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-        <button type="button" id="btnLoad">重新同步資料</button>
+    <div class="panel">
+      <label class="label" for="gasUrlInput">Google Apps Script Web App 網址</label>
+      <div class="gas-row">
+        <input id="gasUrlInput" type="text" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
+        <button class="btn-primary" type="button" id="syncBtn">重新同步資料</button>
       </div>
-    </section>
+    </div>
 
-    <section class="panel add-panel" id="addStorePanel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-        <strong style="font-size:1.05rem;" id="addPanelTitle">➕ 新增通路至 Google 試算表（New Stores）</strong>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="secondary btn-sm" id="btnCancelEdit" style="display:none;">取消編輯</button>
-          <button type="button" class="secondary btn-sm" id="btnCloseAdd">關閉</button>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom: 12px;">
+    <div class="panel">
+      <div class="grid-3">
         <div>
-          <label for="newMainCatSelect">大類別（主分類）</label>
-          <select id="newMainCatSelect"></select>
-          <input type="text" id="newMainCatCustom" placeholder="輸入新主分類（如：超商量販）" style="display:none; margin-top:6px;" />
+          <label class="label" for="catFilter">大類別</label>
+          <select id="catFilter"><option value="">全部大類</option></select>
         </div>
-
         <div>
-          <label for="newSubCatSelect">小類別（次分類）</label>
-          <select id="newSubCatSelect"></select>
-          <input type="text" id="newSubCatCustom" placeholder="輸入新次分類（如：超商）" style="display:none; margin-top:6px;" />
+          <label class="label" for="subCatFilter">小類別</label>
+          <select id="subCatFilter"><option value="">全部小類</option></select>
         </div>
-
         <div>
-          <label for="newStoreName">通路名稱</label>
-          <input type="text" id="newStoreName" placeholder="如：全家便利商店、U-POWER" />
+          <label class="label" for="merchantInput">搜尋／選擇通路</label>
+          <input id="merchantInput" type="text" placeholder="輸入關鍵字篩選通路..." />
         </div>
       </div>
 
-      <div style="margin-bottom: 14px;">
-        <span class="section-label">支援支付方式（與 Custom_Pays 同步）</span>
-        <div class="pay-check-grid" id="newStorePaysGrid"></div>
-      </div>
-
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="success-btn" id="btnSubmitStore">寫入 New Stores 並同步</button>
-        <span class="status-bar" id="addStoreStatus"></span>
-      </div>
-
-      <div class="custom-manage-list" id="customManageList">
-        <span class="section-label" id="customManageTitle">📋 已新增至 New Stores 的通路（僅此區可編輯／刪除，主表 Stores 受保護）</span>
-        <div id="customStoresContainer"></div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="loading-box" id="loadingBox">
-        <div class="loading-top">
-          <span id="loadingMessage">通路加載中，請稍後...</span>
-          <span id="loadingPercent">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom: 14px;">
-        <div class="picker-wrap" id="mainPickerWrap">
-          <span class="section-label">大類別（點框格開長方形選單）</span>
-          <button type="button" class="picker-box" id="mainPickerBox">
-            <span id="mainPickerText">全部大類</span>
-            <span>▾</span>
-          </button>
-          <div class="picker-popover" id="mainPickerPopover">
-            <div class="rect-grid" id="mainCatRects"></div>
-          </div>
-        </div>
-
-        <div class="picker-wrap" id="subPickerWrap">
-          <span class="section-label">小類別（點框格開長方形選單）</span>
-          <button type="button" class="picker-box" id="subPickerBox">
-            <span id="subPickerText">全部小類</span>
-            <span>▾</span>
-          </button>
-          <div class="picker-popover" id="subPickerPopover">
-            <div class="rect-grid" id="subCatRects"></div>
-          </div>
-        </div>
-
+      <div class="grid-3">
         <div>
-          <label for="storeInput">搜尋／選擇通路</label>
-          <div class="input-clear-wrap">
-            <input type="text" id="storeInput" placeholder="輸入關鍵字篩選通路..." autocomplete="off" />
-            <button type="button" class="btn-clear-input" id="btnClearStoreInput" title="清除通路">×</button>
-          </div>
+          <label class="label" for="payFilter">支付方式篩選</label>
+          <select id="payFilter"><option value="">全部支付方式</option></select>
+        </div>
+        <div>
+          <label class="label" for="amountInput">消費金額（TWD）</label>
+          <input id="amountInput" type="number" min="0" step="1" placeholder="輸入消費金額" />
+        </div>
+        <div>
+          <label class="label">🔗 預設綁定與結帳提示（Pay_Links）</label>
+          <div class="paylink-hint" id="payLinkHint">選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。</div>
         </div>
       </div>
 
-      <div class="grid-3" style="margin-bottom: 14px;">
-        <div>
-          <label for="paySelect">支付方式篩選</label>
-          <select id="paySelect">
-            <option value="">全部支付方式</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="amountInput">消費金額（TWD）</label>
-          <input type="number" id="amountInput" min="0" step="1" placeholder="輸入消費金額" />
-        </div>
-
-        <div>
-          <span class="section-label">🔗 預設綁定與結帳提示（Pay_Links）</span>
-          <div class="pay-link-banner empty-hint" id="payLinkBanner">
-            選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。
-          </div>
-        </div>
-      </div>
-
-      <!-- 本月滿額開關獨立區塊（不影響原本資料結構） -->
+      <!-- 滿額開關 -->
       <div class="cap-toggles-box" id="capTogglesBox">
-        <div class="cap-toggles-title">🎯 本月活動滿額開關（勾選＝已滿額，自動降級排序並改推備援卡）</div>
+        <div class="cap-toggles-title">
+          <span>🎯 本月活動滿額開關（勾選＝已滿額，自動降級排序並改推順位下一張）</span>
+          <span style="font-size:12px;color:#64748b;" id="capToggleHint"></span>
+        </div>
         <div class="cap-toggles-list" id="capTogglesList"></div>
       </div>
 
-      <div class="rect-group" id="searchMatchGroup" style="display:none; margin-top: 14px;">
-        <div class="search-match-header">
-          <span class="section-label" id="searchMatchLabel" style="margin:0;">篩選結果</span>
-          <button type="button" class="btn-expand-toggle" id="btnToggleSearchExpand" style="display:none;">全部展開 ▾</button>
-        </div>
-        <div class="rect-grid" id="searchMatchRects"></div>
+      <!-- 歷史搜尋紀錄 -->
+      <div class="history-head">
+        <span id="historyTitle">🕘 歷史搜尋紀錄</span>
+        <button class="clear-link" type="button" id="clearHistoryBtn">清除紀錄</button>
       </div>
+      <div class="history-chips" id="historyChips"></div>
+    </div>
 
-      <div class="rect-group" id="historyGroup" style="margin-top: 14px; margin-bottom: 0;">
-        <div class="history-header">
-          <span class="section-label" id="historyLabel" style="margin:0;">🕒 歷史搜尋紀錄（0 / 20 筆）</span>
-          <button type="button" class="link-clear" id="btnClearHistory">清除紀錄</button>
-        </div>
-        <div class="rect-grid" id="historyRects"></div>
-      </div>
-    </section>
+    <!-- 方案 A：提醒事項獨立置頂區（只有跟目前搜尋／篩選的相關通路有關才會出現） -->
+    <div id="reminderContainer"></div>
 
-    <section class="panel">
-      <div class="store-summary" id="storeSummary" style="display:none;"></div>
-      <div class="location-warning-box" id="locationWarningBox"></div>
-      <div class="store-pay-picker" id="storePayPicker" style="display:none;"></div>
-      <div id="resultsContainer">
-        <div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>
-      </div>
-    </section>
+    <!-- 一般回饋排行區 -->
+    <div id="resultsContainer"></div>
   </div>
 
   <script>
-    const STORAGE_KEY_URL = 'CARD_CALC_GAS_URL_V1';
-    const STORAGE_KEY_HISTORY = 'CARD_CALC_SEARCH_HISTORY_V1';
-    const STORAGE_KEY_CACHE = 'CARD_CALC_DATA_CACHE_V1';
-    const STORAGE_KEY_CAP_TOGGLES = 'CARD_CALC_CAP_TOGGLES_V1';
-    const MAX_HISTORY = 20;
+    const STORAGE_KEYS = {
+      gasUrl: 'card_calc_gas_url_v2',
+      history: 'card_calc_history_v2',
+      capToggles: 'card_calc_cap_toggles_v2'
+    };
 
-    const NFC_PAYS = ['applepay', 'googlepay', 'samsungpay'];
+    const DEFAULT_PAY_LINKS = [
+      { payment: '玉山Wallet', linked_source: '玉山大江聯名卡／玉山金融卡', note: '綁定玉山大江聯名卡支援 TWQR／台灣 Pay 通路活動與大江館內優惠（館外一般消費0.2%玉山e point）。' },
+      { payment: 'Pi 拍錢包', linked_source: '信用卡／銀行帳戶', note: '主打停車費繳納、指定超商與網購通路（常搭配玉山Pi卡）。' },
+      { payment: 'icash Pay', linked_source: 'uniopen 聯名卡／台新帳戶', note: '統一集團通路與自動加值優先確認是否已達本月回饋上限。' },
+      { payment: 'LINE Pay', linked_source: '永豐 DAWHO／國泰 CUBE／富邦J卡', note: '若主力卡已滿額，自動依排序改用下一順位卡片結帳。' },
+      { payment: '台新Pay', linked_source: '台新 Richart 卡', note: '超商與指定實體通路備援首選。' }
+    ];
 
     const DEFAULT_CAP_TOGGLES = [
+      { toggle_id: 'UNIOPEN_ICASH_10', label: 'uniopen icash2.0 自動加值 10%', is_capped: false, keywords: ['uniopen', 'icash2.0', '自動加值'] },
+      { toggle_id: 'UNIOPEN_BONUS_4', label: 'uniopen 4% 加碼', is_capped: false, keywords: ['uniopen', '4%'] }
+    ];
+
+    // 內建範例資料（同步 GAS 後會自動覆蓋）
+    const DEFAULT_SCHEMES = [
       {
-        toggle_id: 'UNIOPEN_ICASH_10',
-        label: 'uniopen icash2.0 自動加值 10%',
-        is_capped: false,
-        note: '本月上限 1 次 $500（50 點），滿額改刷台新Pay 3.8%'
+        scheme_id: 'S01',
+        scheme_name: 'uniopen 聯名卡 — icash2.0 自動加值 10%',
+        category: '超商量販',
+        sub_category: '便利商店',
+        merchants: ['7-11', '統一超商', '統一時代', '康是美', '家樂福'],
+        payments: ['icash Pay', 'icash2.0'],
+        rate: 10,
+        start_date: '2026/01/01',
+        end_date: '2026/12/31',
+        note: '需登錄且有每月回饋上限，滿額後請勾選上方開關自動降級排序。',
+        toggle_ids: ['UNIOPEN_ICASH_10']
       },
       {
-        toggle_id: 'UNIOPEN_BONUS_4',
-        label: 'uniopen 4% 加碼',
-        is_capped: false,
-        note: '滿額後自動降級，改推國泰 CUBE 集精選 2% 或台新Pay 3.8%'
+        scheme_id: 'S02',
+        scheme_name: 'uniopen 聯名卡 — 統一集團 4% 加碼',
+        category: '超商量販',
+        sub_category: '便利商店',
+        merchants: ['7-11', '統一超商', '統一時代', '星巴克', '康是美'],
+        payments: ['實體卡', 'icash Pay', 'OPEN錢包'],
+        rate: 4,
+        start_date: '2026/01/01',
+        end_date: '2026/12/31',
+        note: '4% 加碼達上限後請勾選上方開關。',
+        toggle_ids: ['UNIOPEN_BONUS_4']
+      },
+      {
+        scheme_id: 'S03',
+        scheme_name: '台新 Richart 卡 — 台新Pay',
+        category: '超商量販',
+        sub_category: '便利商店',
+        merchants: ['7-11', '全家', '萊爾富', 'OK超商', '統一時代'],
+        payments: ['台新Pay'],
+        rate: 3.8,
+        start_date: '2026/01/01',
+        end_date: '2026/12/31',
+        note: 'uniopen 額滿時自動遞補至第一順位。',
+        toggle_ids: []
+      },
+      {
+        scheme_id: 'S04',
+        scheme_name: '國泰 CUBE — 集精選',
+        category: '超商量販',
+        sub_category: '便利商店',
+        merchants: ['7-11', '全家', '全聯', '台灣中油加油站(直營)', '博客來'],
+        payments: ['實體卡', 'Apple Pay', 'LINE Pay'],
+        rate: 2,
+        start_date: '2026/01/01',
+        end_date: '2026/12/31',
+        note: '切換「集精選」權益無上限。',
+        toggle_ids: []
+      },
+      {
+        scheme_id: 'R01',
+        scheme_name: '玉山Wallet — 玉山特店/TWQR活動提醒',
+        category: '行動支付提醒',
+        sub_category: 'TWQR/大江',
+        merchants: ['大江購物中心', 'TWQR', '台灣Pay', '玉山特店', '7-11', '全家', '萬家福', '台灣中油加油站(直營)'],
+        payments: ['玉山Wallet'],
+        rate: 0,
+        start_date: '2026/01/01',
+        end_date: '2027/12/31',
+        note: '本列為提醒卡片：可綁定你的「玉山大江聯名卡」，支援 TWQR／台灣 Pay 通路優惠及電子支付專屬活動（大江館內享餐飲/影城聯名優惠，館外一般消費0.2%玉山e point）。',
+        is_reminder: true
+      },
+      {
+        scheme_id: 'R02',
+        scheme_name: 'Pi 拍錢包 — 停車/超商/網購活動提醒',
+        category: '行動支付提醒',
+        sub_category: '停車/超商/網購',
+        merchants: ['路邊停車', '停車費', '7-11', '全家', 'PChome', '博客來', '全國加油站'],
+        payments: ['Pi 拍錢包'],
+        rate: 0,
+        start_date: '2026/01/01',
+        end_date: '2027/12/31',
+        note: '本列為提醒卡片：Pi 拍錢包常用於路邊停車費繳納、指定超商與網購消費，結帳前可確認是否有當期加碼活動。',
+        is_reminder: true
       }
     ];
 
-    const DEFAULT_PAY_LINKS = [
-      { pay_method: 'LINE Pay', linked_source: '永豐 DAWHO 卡', note: '大戶加碼優先；額滿改切台新 Richart 卡' },
-      { pay_method: '台新Pay', linked_source: '台新 Richart 卡', note: '超商／指定通路刷台新Pay享 3.8%' },
-      { pay_method: '台新TWQR Pay', linked_source: '台新 Richart 卡', note: '指定通路掃 TWQR 享 3.8%' },
-      { pay_method: '悠遊付', linked_source: '悠遊付錢包 / 連結銀行帳戶（台新Richart、元大、永豐、國泰、土地銀行等）', note: '2027 Q1 月級挑戰：白金3%(上限$300)/金級2%(上限$150)/銀級1%(上限$100)；綁信用卡不計月級挑戰（白金停車/加油另加碼3%，上限$200/月）' },
-      { pay_method: '全盈+Pay', linked_source: '玉山大江聯名卡', note: '大江購物中心或全家便利商店使用' },
-      { pay_method: '全支付', linked_source: '連結銀行帳戶', note: '全聯福利中心結帳主力' },
-      { pay_method: '街口支付', linked_source: '台新街口聯名卡', note: '精選通路最高 3.5%（百貨、外送、影城K歌、旅遊交通）、日本 PayPay 綁街口支付' },
-      { pay_method: 'icash Pay', linked_source: '中信 uniopen 聯名卡', note: '統一通路（7-11／萬家福／康是美等）滿 199 元享 7%；非統一合作通路滿 199 元享 5%（含一般 1%＋icash Pay 加碼 4%）' },
-      { pay_method: '中油Pay', linked_source: '中信中油聯名卡', note: '先線上儲值再加油最高 6%' },
-      { pay_method: '實體刷卡', linked_source: '各方案對應實體信用卡', note: '含插卡、感應實體刷卡或感應行動錢包' },
-      { pay_method: '線上刷卡', linked_source: '各方案對應信用卡卡號', note: '網購或線上帳單直接輸入卡號結帳' },
-      { pay_method: 'Apple Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Apple Pay）' },
-      { pay_method: 'Google Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Google Pay）' },
-      { pay_method: 'Samsung Pay', linked_source: '實體刷卡對應信用卡（感應刷卡）', note: '感應刷卡；與實體刷卡通路及回饋綁定（Samsung Pay）' }
-    ];
-
     let state = {
-      stores: [],
-      schemes: [],
+      schemes: [...DEFAULT_SCHEMES],
       payLinks: [...DEFAULT_PAY_LINKS],
-      customPays: [],
-      capToggles: DEFAULT_CAP_TOGGLES.map(t => ({ ...t })),
-      selectedMainCat: '',
-      selectedSubCat: '',
-      selectedStoreName: '',
-      manualStorePays: [],
-      editingStoreOriginalName: '',
-      searchExpanded: false,
-      showExpiredSchemes: false,
-      history: []
+      capToggles: loadLocalCapToggles(),
+      history: loadHistory(),
+      gasUrl: localStorage.getItem(STORAGE_KEYS.gasUrl) || ''
     };
 
-    let progressTimer = null;
-    let currentProgress = 0;
-
     const els = {
-      gasUrl: document.getElementById('gasUrl'),
-      btnLoad: document.getElementById('btnLoad'),
-      statusText: document.getElementById('statusText'),
-      loadingBox: document.getElementById('loadingBox'),
-      loadingMessage: document.getElementById('loadingMessage'),
-      loadingPercent: document.getElementById('loadingPercent'),
-      progressFill: document.getElementById('progressFill'),
-      btnToggleAdd: document.getElementById('btnToggleAdd'),
-      btnCloseAdd: document.getElementById('btnCloseAdd'),
-      addStorePanel: document.getElementById('addStorePanel'),
-      newMainCatSelect: document.getElementById('newMainCatSelect'),
-      newMainCatCustom: document.getElementById('newMainCatCustom'),
-      newSubCatSelect: document.getElementById('newSubCatSelect'),
-      newSubCatCustom: document.getElementById('newSubCatCustom'),
-      newStoreName: document.getElementById('newStoreName'),
-      newStorePaysGrid: document.getElementById('newStorePaysGrid'),
-      addPanelTitle: document.getElementById('addPanelTitle'),
-      btnCancelEdit: document.getElementById('btnCancelEdit'),
-      btnSubmitStore: document.getElementById('btnSubmitStore'),
-      addStoreStatus: document.getElementById('addStoreStatus'),
-      customStoresContainer: document.getElementById('customStoresContainer'),
-      historyGroup: document.getElementById('historyGroup'),
-      historyLabel: document.getElementById('historyLabel'),
-      historyRects: document.getElementById('historyRects'),
-      btnClearHistory: document.getElementById('btnClearHistory'),
-      mainPickerBox: document.getElementById('mainPickerBox'),
-      mainPickerText: document.getElementById('mainPickerText'),
-      mainPickerPopover: document.getElementById('mainPickerPopover'),
-      mainCatRects: document.getElementById('mainCatRects'),
-      subPickerBox: document.getElementById('subPickerBox'),
-      subPickerText: document.getElementById('subPickerText'),
-      subPickerPopover: document.getElementById('subPickerPopover'),
-      subCatRects: document.getElementById('subCatRects'),
-      storeInput: document.getElementById('storeInput'),
-      btnClearStoreInput: document.getElementById('btnClearStoreInput'),
-      searchMatchGroup: document.getElementById('searchMatchGroup'),
-      searchMatchLabel: document.getElementById('searchMatchLabel'),
-      btnToggleSearchExpand: document.getElementById('btnToggleSearchExpand'),
-      searchMatchRects: document.getElementById('searchMatchRects'),
-      paySelect: document.getElementById('paySelect'),
+      gasUrlInput: document.getElementById('gasUrlInput'),
+      syncBtn: document.getElementById('syncBtn'),
+      syncStatus: document.getElementById('syncStatus'),
+      catFilter: document.getElementById('catFilter'),
+      subCatFilter: document.getElementById('subCatFilter'),
+      merchantInput: document.getElementById('merchantInput'),
+      payFilter: document.getElementById('payFilter'),
       amountInput: document.getElementById('amountInput'),
-      payLinkBanner: document.getElementById('payLinkBanner'),
+      payLinkHint: document.getElementById('payLinkHint'),
       capTogglesList: document.getElementById('capTogglesList'),
-      storeSummary: document.getElementById('storeSummary'),
-      locationWarningBox: document.getElementById('locationWarningBox'),
-      storePayPicker: document.getElementById('storePayPicker'),
+      capToggleHint: document.getElementById('capToggleHint'),
+      historyTitle: document.getElementById('historyTitle'),
+      historyChips: document.getElementById('historyChips'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      reminderContainer: document.getElementById('reminderContainer'),
       resultsContainer: document.getElementById('resultsContainer')
     };
 
-    function getActivePaysList() {
-      const sourceList = Array.isArray(state.customPays) ? state.customPays : [];
-      const merged = [];
-      const seen = new Set();
-      sourceList.forEach(p => {
-        const clean = String(p || '').trim();
-        const key = normToken(clean);
-        if (clean && !seen.has(key)) {
-          seen.add(key);
-          merged.push(clean);
-        }
-      });
-      return merged;
-    }
-
-    function formatPayLabel(payName) {
-      return NFC_PAYS.includes(normToken(payName)) ? `${payName}（感應刷卡）` : payName;
-    }
-
-    function loadCapTogglesFromLocal() {
+    function loadHistory() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_CAP_TOGGLES);
-        if (!raw) return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
-        const saved = JSON.parse(raw);
-        if (!Array.isArray(saved) || !saved.length) return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
-        const map = {};
-        saved.forEach(item => {
-          if (item && item.toggle_id) map[item.toggle_id] = Boolean(item.is_capped);
-        });
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveHistory(keyword) {
+      const k = (keyword || '').trim();
+      if (!k) return;
+      state.history = [k, ...state.history.filter(x => x !== k)].slice(0, 20);
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+      renderHistory();
+    }
+
+    function loadLocalCapToggles() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.capToggles) || '{}');
         return DEFAULT_CAP_TOGGLES.map(t => ({
           ...t,
-          is_capped: Object.prototype.hasOwnProperty.call(map, t.toggle_id) ? map[t.toggle_id] : t.is_capped
+          is_capped: Boolean(saved[t.toggle_id])
         }));
-      } catch (e) {
+      } catch (_) {
         return DEFAULT_CAP_TOGGLES.map(t => ({ ...t }));
       }
     }
 
-    function saveCapTogglesToLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CAP_TOGGLES, JSON.stringify(state.capToggles));
-      } catch (e) {}
-    }
-
-    function getCapToggleState(toggleId) {
-      const found = state.capToggles.find(t => t.toggle_id === toggleId);
-      return Boolean(found && found.is_capped);
-    }
-
-    function renderCapToggles() {
-      if (!els.capTogglesList) return;
-      els.capTogglesList.innerHTML = state.capToggles.map(t => {
-        const capped = Boolean(t.is_capped);
-        return `
-          <label class="cap-toggle-item ${capped ? 'is-capped' : ''}" title="${escapeAttr(t.note || '')}">
-            <input type="checkbox" data-cap-id="${escapeAttr(t.toggle_id)}" ${capped ? 'checked' : ''} />
-            <span>${capped ? '[已滿額] ' : ''}${escapeHtml(t.label)}</span>
-          </label>
-        `;
-      }).join('');
-
-      els.capTogglesList.querySelectorAll('input[data-cap-id]').forEach(cb => {
-        cb.addEventListener('change', async () => {
-          const toggleId = cb.getAttribute('data-cap-id');
-          const nextVal = cb.checked;
-          const target = state.capToggles.find(t => t.toggle_id === toggleId);
-          if (target) target.is_capped = nextVal;
-          saveCapTogglesToLocal();
-          renderCapToggles();
-          renderResults();
-
-          // 若 GAS 有實作 setCapToggle，順手同步到試算表；沒有也不影響前端運作
-          const url = els.gasUrl.value.trim();
-          if (url) {
-            try {
-              const sep = url.includes('?') ? '&' : '?';
-              await fetch(`${url}${sep}action=setCapToggle&toggle_id=${encodeURIComponent(toggleId)}&is_capped=${nextVal}`);
-            } catch (e) {}
-          }
-        });
-      });
-    }
-
-    function isSchemeCappedByToggle(sc) {
-      const combined = `${sc.card_name || ''} ${sc.scheme_name || ''} ${sc.note || ''}`.toLowerCase();
-      const isUniopen = combined.includes('uniopen');
-      if (!isUniopen) return false;
-
-      if (getCapToggleState('UNIOPEN_ICASH_10')) {
-        if (combined.includes('自動加值') || combined.includes('icash2.0') || combined.includes('icash 2.0')) {
-          return true;
-        }
-      }
-      if (getCapToggleState('UNIOPEN_BONUS_4')) {
-        if (combined.includes('4%') || combined.includes('加碼4')) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function init() {
-      state.capToggles = loadCapTogglesFromLocal();
-      renderCapToggles();
-      loadHistory();
-      renderHistory();
-      populatePayOptions();
-      renderNewStorePaysCheckboxes();
-      syncStoreClearButton();
-      renderPayLinkBanner();
-      bindEvents();
-
-      const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
-      if (savedUrl) {
-        els.gasUrl.value = savedUrl;
-      }
-
-      const cached = loadCache();
-      if (cached && Array.isArray(cached.stores) && cached.stores.length) {
-        applyDataset(
-          cached.stores,
-          cached.schemes || [],
-          cached.payLinks || DEFAULT_PAY_LINKS,
-          Array.isArray(cached.customPays) ? cached.customPays : [],
-          true
-        );
-        els.statusText.textContent = `已載入快取（${state.stores.length} 通路 / ${state.schemes.length} 方案），背景同步中...`;
-      }
-
-      if (savedUrl) {
-        fetchFromGas(savedUrl, Boolean(cached));
-      } else if (!cached) {
-        els.statusText.textContent = '請輸入 GAS 網址並點擊「重新同步資料」';
-      }
-    }
-
-    function syncStoreClearButton() {
-      const hasVal = Boolean(els.storeInput.value.trim() || state.selectedStoreName);
-      els.btnClearStoreInput.classList.toggle('show', hasVal);
-    }
-
-    function clearStoreSelection() {
-      els.storeInput.value = '';
-      state.selectedStoreName = '';
-      state.manualStorePays = [];
-      syncStoreClearButton();
-      renderSearchMatches();
-      renderHistory();
-      renderResults();
-      els.storeInput.focus();
-    }
-
-    function startProgress(msg) {
-      clearInterval(progressTimer);
-      currentProgress = 12;
-      els.loadingMessage.textContent = msg || '通路加載中，請稍後...';
-      els.loadingPercent.textContent = `${currentProgress}%`;
-      els.progressFill.style.width = `${currentProgress}%`;
-      els.loadingBox.classList.add('show');
-
-      progressTimer = setInterval(() => {
-        if (currentProgress < 90) {
-          currentProgress += currentProgress < 50 ? 9 : 4;
-          if (currentProgress > 90) currentProgress = 90;
-          els.loadingPercent.textContent = `${currentProgress}%`;
-          els.progressFill.style.width = `${currentProgress}%`;
-        }
-      }, 220);
-    }
-
-    function finishProgress(msg) {
-      clearInterval(progressTimer);
-      currentProgress = 100;
-      els.loadingMessage.textContent = msg || '載入完成';
-      els.loadingPercent.textContent = '100%';
-      els.progressFill.style.width = '100%';
-      setTimeout(() => {
-        els.loadingBox.classList.remove('show');
-        els.progressFill.style.width = '0%';
-      }, 450);
-    }
-
-    function hideProgress() {
-      clearInterval(progressTimer);
-      els.loadingBox.classList.remove('show');
-      els.progressFill.style.width = '0%';
-    }
-
-    function loadCache() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CACHE);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveCache(stores, schemes, payLinks, customPays) {
-      try {
-        localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify({
-          stores,
-          schemes,
-          payLinks,
-          customPays,
-          savedAt: Date.now()
-        }));
-      } catch (e) {}
-    }
-
-    function applyDataset(stores, schemes, payLinks, customPays, resetSelection) {
-      state.stores = Array.isArray(stores) ? stores : [];
-      state.schemes = Array.isArray(schemes) ? schemes : [];
-      state.payLinks = Array.isArray(payLinks) && payLinks.length ? payLinks : [...DEFAULT_PAY_LINKS];
-      state.customPays = Array.isArray(customPays) ? customPays : [];
-
-      if (resetSelection) {
-        state.selectedMainCat = '';
-        state.selectedSubCat = '';
-        state.selectedStoreName = '';
-        state.manualStorePays = [];
-        els.storeInput.value = '';
-      }
-
-      populatePayOptions();
-      renderNewStorePaysCheckboxes();
-      syncStoreClearButton();
-      updatePickerLabels();
-      renderMainCatRects();
-      renderSubCatRects();
-      renderSearchMatches();
-      renderHistory();
-      populateAddCategorySelects();
-      renderCustomStoresList();
-      renderPayLinkBanner();
-      renderResults();
-    }
-
-    function populatePayOptions() {
-      const current = els.paySelect.value;
-      const pays = getActivePaysList();
-      els.paySelect.innerHTML = '<option value="">全部支付方式</option>';
-      pays.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p;
-        opt.textContent = formatPayLabel(p);
-        els.paySelect.appendChild(opt);
-      });
-      if (current && pays.includes(current)) els.paySelect.value = current;
-    }
-
-    function renderNewStorePaysCheckboxes() {
-      const pays = getActivePaysList();
-      els.newStorePaysGrid.innerHTML = pays.map(p => `
-        <label class="pay-check-item">
-          <input type="checkbox" value="${escapeAttr(p)}" />
-          <span>${escapeHtml(formatPayLabel(p))}</span>
-        </label>
-      `).join('');
-    }
-
-    function closeAllPopovers() {
-      els.mainPickerPopover.classList.remove('show');
-      els.subPickerPopover.classList.remove('show');
-      els.mainPickerBox.classList.remove('open');
-      els.subPickerBox.classList.remove('open');
-    }
-
-    function bindEvents() {
-      els.btnLoad.addEventListener('click', () => {
-        const url = els.gasUrl.value.trim();
-        if (!url) {
-          alert('請先輸入 Google Apps Script Web App 網址');
-          return;
-        }
-        localStorage.setItem(STORAGE_KEY_URL, url);
-        fetchFromGas(url, false);
-      });
-
-      els.mainPickerBox.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = !els.mainPickerPopover.classList.contains('show');
-        closeAllPopovers();
-        if (willOpen) {
-          els.mainPickerPopover.classList.add('show');
-          els.mainPickerBox.classList.add('open');
-        }
-      });
-
-      els.subPickerBox.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = !els.subPickerPopover.classList.contains('show');
-        closeAllPopovers();
-        if (willOpen) {
-          els.subPickerPopover.classList.add('show');
-          els.subPickerBox.classList.add('open');
-        }
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.picker-wrap')) {
-          closeAllPopovers();
-        }
-      });
-
-      els.btnToggleAdd.addEventListener('click', () => {
-        els.addStorePanel.classList.toggle('show');
-        if (els.addStorePanel.classList.contains('show')) {
-          populateAddCategorySelects();
-          renderCustomStoresList();
-        }
-      });
-
-      els.btnCloseAdd.addEventListener('click', () => {
-        resetAddEditForm();
-        els.addStorePanel.classList.remove('show');
-      });
-
-      els.btnCancelEdit.addEventListener('click', () => {
-        resetAddEditForm();
-      });
-
-      els.newMainCatSelect.addEventListener('change', () => {
-        const isCustom = els.newMainCatSelect.value === '__CUSTOM__';
-        els.newMainCatCustom.style.display = isCustom ? 'block' : 'none';
-        populateAddSubCategorySelect();
-      });
-
-      els.newSubCatSelect.addEventListener('change', () => {
-        const isCustom = els.newSubCatSelect.value === '__CUSTOM__';
-        els.newSubCatCustom.style.display = isCustom ? 'block' : 'none';
-      });
-
-      els.btnSubmitStore.addEventListener('click', handleAddStoreSubmit);
-
-      els.btnClearHistory.addEventListener('click', () => {
-        state.history = [];
-        localStorage.removeItem(STORAGE_KEY_HISTORY);
-        renderHistory();
-      });
-
-      els.btnClearStoreInput.addEventListener('click', clearStoreSelection);
-
-      els.btnToggleSearchExpand.addEventListener('click', () => {
-        state.searchExpanded = !state.searchExpanded;
-        renderSearchMatches();
-      });
-
-      els.storeInput.addEventListener('input', () => {
-        state.searchExpanded = false;
-        const kw = els.storeInput.value.trim();
-        syncStoreClearButton();
-        const exact = state.stores.find(s => s.store_name.toLowerCase() === kw.toLowerCase());
-        if (exact) {
-          selectStoreByName(exact.store_name, true, false);
-          return;
-        }
-        state.selectedStoreName = '';
-        renderSearchMatches();
-        renderHistory();
-        renderResults();
-      });
-
-      els.paySelect.addEventListener('change', () => {
-        renderPayLinkBanner();
-        renderResults();
-      });
-      els.amountInput.addEventListener('input', renderResults);
-
-      els.resultsContainer.addEventListener('click', (e) => {
-        const noteBox = e.target.closest('.scheme-note.is-collapsible');
-        if (!noteBox) return;
-        const body = noteBox.querySelector('.note-body');
-        const btn = noteBox.querySelector('.note-toggle-btn');
-        const expanded = noteBox.getAttribute('data-expanded') === 'true';
-        const nextState = !expanded;
-        noteBox.setAttribute('data-expanded', String(nextState));
-        if (body) body.classList.toggle('collapsed', !nextState);
-        if (btn) btn.textContent = nextState ? '收合提醒 ▴' : '展開完整提醒 ▾';
-      });
-    }
-
-    async function fetchFromGas(url, silentIfCached) {
-      els.statusText.textContent = '通路加載中，請稍後...';
-      if (!silentIfCached) {
-        startProgress('通路加載中，請稍後...');
-      }
-
-      try {
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}action=getAll`);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || '回傳狀態異常');
-
-        const stores = Array.isArray(json.data.stores) ? json.data.stores : [];
-        const schemes = Array.isArray(json.data.schemes) ? json.data.schemes : [];
-        const payLinks = Array.isArray(json.data.pay_links) && json.data.pay_links.length
-          ? json.data.pay_links
-          : [...DEFAULT_PAY_LINKS];
-        const customPays = Array.isArray(json.data.custom_pays)
-          ? json.data.custom_pays
-          : [];
-
-        saveCache(stores, schemes, payLinks, customPays);
-        applyDataset(stores, schemes, payLinks, customPays, !silentIfCached);
-
-        if (!silentIfCached) {
-          finishProgress('通路與方案加載完成');
-        } else {
-          hideProgress();
-        }
-
-        els.statusText.textContent = `已同步 ${state.stores.length} 個通路 / ${state.schemes.length} 個方案 / ${getActivePaysList().length} 種支付`;
-      } catch (err) {
-        hideProgress();
-        els.statusText.textContent = `同步失敗：${err.message}`;
-        if (!state.stores.length) {
-          els.resultsContainer.innerHTML = `<div class="empty">無法連線至 GAS：${escapeHtml(err.message)}</div>`;
-        }
-      }
-    }
-
-    function updatePickerLabels() {
-      els.mainPickerText.textContent = state.selectedMainCat || '全部大類';
-      els.subPickerText.textContent = state.selectedSubCat || '全部小類';
-    }
-
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        state.history = Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
-      } catch (e) {
-        state.history = [];
-      }
-    }
-
-    function pushHistory(storeName) {
-      if (!storeName) return;
-      state.history = [storeName, ...state.history.filter(x => x !== storeName)].slice(0, MAX_HISTORY);
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      els.historyLabel.textContent = `🕒 歷史搜尋紀錄（${state.history.length} / ${MAX_HISTORY} 筆）`;
-      if (!state.history.length) {
-        els.historyRects.innerHTML = '<span class="meta">尚無搜尋紀錄，點選或搜尋通路後會自動記錄（最多 20 筆）</span>';
-        return;
-      }
-
-      els.historyRects.innerHTML = state.history.map(name => {
-        const active = name === state.selectedStoreName ? 'store-active' : '';
-        return `<button type="button" class="rect-btn history-btn ${active}" data-hist="${escapeAttr(name)}">${escapeHtml(name)}</button>`;
-      }).join('');
-
-      els.historyRects.querySelectorAll('.history-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const name = btn.getAttribute('data-hist');
-          selectStoreByName(name, false, true);
-        });
-      });
-    }
-
-    function renderMainCatRects() {
-      const mainCats = [...new Set(state.stores.map(s => s.main_cat).filter(Boolean))];
-      const allBtn = `<button type="button" class="rect-btn ${state.selectedMainCat === '' ? 'active' : ''}" data-main="">全部大類</button>`;
-      const catBtns = mainCats.map(c => {
-        const active = state.selectedMainCat === c ? 'active' : '';
-        return `<button type="button" class="rect-btn ${active}" data-main="${escapeAttr(c)}">${escapeHtml(c)}</button>`;
-      }).join('');
-
-      els.mainCatRects.innerHTML = allBtn + catBtns;
-      els.mainCatRects.querySelectorAll('.rect-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedMainCat = btn.getAttribute('data-main');
-          state.selectedSubCat = '';
-          state.selectedStoreName = '';
-          syncStoreClearButton();
-          updatePickerLabels();
-          closeAllPopovers();
-          renderMainCatRects();
-          renderSubCatRects();
-          renderSearchMatches();
-          renderHistory();
-          renderResults();
-        });
-      });
-    }
-
-    function renderSubCatRects() {
-      const filtered = state.selectedMainCat
-        ? state.stores.filter(s => s.main_cat === state.selectedMainCat)
-        : state.stores;
-      const subCats = [...new Set(filtered.map(s => s.sub_cat).filter(Boolean))];
-
-      const allBtn = `<button type="button" class="rect-btn ${state.selectedSubCat === '' ? 'sub-active' : ''}" data-sub="">全部小類</button>`;
-      const subBtns = subCats.map(c => {
-        const active = state.selectedSubCat === c ? 'sub-active' : '';
-        return `<button type="button" class="rect-btn ${active}" data-sub="${escapeAttr(c)}">${escapeHtml(c)}</button>`;
-      }).join('');
-
-      els.subCatRects.innerHTML = allBtn + subBtns;
-      els.subCatRects.querySelectorAll('.rect-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedSubCat = btn.getAttribute('data-sub');
-          state.selectedStoreName = '';
-          state.searchExpanded = false;
-          syncStoreClearButton();
-          updatePickerLabels();
-          closeAllPopovers();
-          renderSubCatRects();
-          renderSearchMatches();
-          renderHistory();
-          renderResults();
-        });
-      });
-    }
-
-    function renderSearchMatches() {
-      const kw = els.storeInput.value.trim().toLowerCase();
-      const hasFilter = Boolean(state.selectedMainCat || state.selectedSubCat || kw);
-
-      if (!hasFilter || !state.stores.length) {
-        els.searchMatchGroup.style.display = 'none';
-        return;
-      }
-
-      const matches = state.stores.filter(s => {
-        if (state.selectedMainCat && s.main_cat !== state.selectedMainCat) return false;
-        if (state.selectedSubCat && s.sub_cat !== state.selectedSubCat) return false;
-        if (kw && !s.store_name.toLowerCase().includes(kw)) return false;
-        return true;
-      });
-
-      const SEARCH_PREVIEW_LIMIT = 40;
-      const canExpand = matches.length > SEARCH_PREVIEW_LIMIT;
-      const visibleMatches = (canExpand && !state.searchExpanded)
-        ? matches.slice(0, SEARCH_PREVIEW_LIMIT)
-        : matches;
-
-      els.searchMatchGroup.style.display = 'block';
-      els.searchMatchLabel.textContent = canExpand && !state.searchExpanded
-        ? `篩選結果（共 ${matches.length} 筆，目前顯示前 ${visibleMatches.length} 筆，點選即可查詢並加入歷史）`
-        : `篩選結果（共 ${matches.length} 筆，點選即可查詢並加入歷史）`;
-
-      if (els.btnToggleSearchExpand) {
-        if (canExpand) {
-          els.btnToggleSearchExpand.style.display = 'inline-block';
-          els.btnToggleSearchExpand.textContent = state.searchExpanded
-            ? `收合為前 ${SEARCH_PREVIEW_LIMIT} 筆 ▴`
-            : `全部展開（共 ${matches.length} 筆） ▾`;
-        } else {
-          els.btnToggleSearchExpand.style.display = 'none';
-        }
-      }
-
-      if (!matches.length) {
-        els.searchMatchRects.innerHTML = '<span class="meta">無符合的通路</span>';
-        return;
-      }
-
-      els.searchMatchRects.innerHTML = visibleMatches.map(s => {
-        const active = s.store_name === state.selectedStoreName ? 'store-active' : '';
-        return `<button type="button" class="rect-btn ${active}" data-store="${escapeAttr(s.store_name)}">${escapeHtml(s.store_name)}</button>`;
-      }).join('');
-
-      els.searchMatchRects.querySelectorAll('.rect-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const name = btn.getAttribute('data-store');
-          selectStoreByName(name, true, true);
-        });
-      });
-    }
-
-    function selectStoreByName(name, recordHistory, syncInput) {
-      const found = state.stores.find(s => s.store_name === name);
-      if (!found) {
-        alert(`在目前同步資料中找不到「${name}」`);
-        return;
-      }
-      if (state.selectedStoreName !== found.store_name) {
-        state.manualStorePays = [];
-      }
-      state.selectedStoreName = found.store_name;
-      if (syncInput) {
-        els.storeInput.value = found.store_name;
-      }
-      syncStoreClearButton();
-      if (recordHistory) {
-        pushHistory(found.store_name);
-      }
-      renderSearchMatches();
-      renderHistory();
-      renderResults();
-    }
-
-    function populateAddCategorySelects() {
-      const mainCats = [...new Set(state.stores.map(s => s.main_cat).filter(Boolean))];
-      els.newMainCatSelect.innerHTML =
-        mainCats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('') +
-        '<option value="__CUSTOM__">＋ 新增主分類...</option>';
-
-      els.newMainCatCustom.style.display = mainCats.length ? 'none' : 'block';
-      populateAddSubCategorySelect();
-    }
-
-    function populateAddSubCategorySelect() {
-      const chosenMain = els.newMainCatSelect.value;
-      const filtered = chosenMain && chosenMain !== '__CUSTOM__'
-        ? state.stores.filter(s => s.main_cat === chosenMain)
-        : state.stores;
-      const subCats = [...new Set(filtered.map(s => s.sub_cat).filter(Boolean))];
-
-      els.newSubCatSelect.innerHTML =
-        subCats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('') +
-        '<option value="__CUSTOM__">＋ 新增次分類...</option>';
-
-      els.newSubCatCustom.style.display = subCats.length ? 'none' : 'block';
-    }
-
-    function isCustomNewStore(store) {
-      if (!store) return false;
-      if (store.source_sheet === 'New Stores' || store.is_custom === true) return true;
-      return Number(store.sort_order) >= 100000;
-    }
-
-    function resetAddEditForm() {
-      state.editingStoreOriginalName = '';
-      els.addPanelTitle.textContent = '➕ 新增通路至 Google 試算表（New Stores）';
-      els.btnSubmitStore.textContent = '寫入 New Stores 並同步';
-      els.btnSubmitStore.className = 'success-btn';
-      els.btnCancelEdit.style.display = 'none';
-      els.newStoreName.value = '';
-      els.newStorePaysGrid.querySelectorAll('input').forEach(cb => cb.checked = false);
-      populateAddCategorySelects();
-    }
-
-    function startEditNewStore(storeName) {
-      const target = state.stores.find(s => s.store_name === storeName && isCustomNewStore(s));
-      if (!target) {
-        alert('僅能編輯「New Stores」分頁中的自訂通路，主表 Stores 不可修改。');
-        return;
-      }
-
-      els.addStorePanel.classList.add('show');
-      populateAddCategorySelects();
-
-      state.editingStoreOriginalName = target.store_name;
-      els.addPanelTitle.textContent = `✏️ 編輯自訂通路（New Stores）：${target.store_name}`;
-      els.btnSubmitStore.textContent = '儲存修改並同步';
-      els.btnSubmitStore.className = 'btn-warning';
-      els.btnCancelEdit.style.display = 'inline-block';
-      els.addStoreStatus.textContent = '';
-
-      const mainOpts = Array.from(els.newMainCatSelect.options).map(o => o.value);
-      if (mainOpts.includes(target.main_cat)) {
-        els.newMainCatSelect.value = target.main_cat;
-        els.newMainCatCustom.style.display = 'none';
-      } else {
-        els.newMainCatSelect.value = '__CUSTOM__';
-        els.newMainCatCustom.style.display = 'block';
-        els.newMainCatCustom.value = target.main_cat || '';
-      }
-
-      populateAddSubCategorySelect();
-      const subOpts = Array.from(els.newSubCatSelect.options).map(o => o.value);
-      if (subOpts.includes(target.sub_cat)) {
-        els.newSubCatSelect.value = target.sub_cat;
-        els.newSubCatCustom.style.display = 'none';
-      } else {
-        els.newSubCatSelect.value = '__CUSTOM__';
-        els.newSubCatCustom.style.display = 'block';
-        els.newSubCatCustom.value = target.sub_cat || '';
-      }
-
-      els.newStoreName.value = target.store_name;
-      const paysNorm = (target.supported_pays || []).map(normToken);
-      els.newStorePaysGrid.querySelectorAll('input').forEach(cb => {
-        cb.checked = paysNorm.includes(normToken(cb.value));
-      });
-
-      els.addStorePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    async function handleDeleteNewStore(storeName) {
-      const target = state.stores.find(s => s.store_name === storeName && isCustomNewStore(s));
-      if (!target) {
-        alert('僅能刪除「New Stores」分頁中的自訂通路，主表 Stores 受保護不可刪除。');
-        return;
-      }
-
-      if (!confirm(`確定要從「New Stores」刪除自訂通路「${storeName}」嗎？`)) {
-        return;
-      }
-
-      const url = els.gasUrl.value.trim();
-      if (!url) {
-        alert('請先在上方填入 Google Apps Script Web App 網址');
-        return;
-      }
-
-      startProgress(`正在從 New Stores 刪除「${storeName}」...`);
-      els.addStoreStatus.textContent = '刪除中...';
-
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'deleteStore',
-            store_name: storeName
-          })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || '刪除失敗');
-
-        if (state.selectedStoreName === storeName) {
-          state.selectedStoreName = '';
-          state.manualStorePays = [];
-          els.storeInput.value = '';
-        }
-        if (state.editingStoreOriginalName === storeName) {
-          resetAddEditForm();
-        }
-        state.history = state.history.filter(x => x !== storeName);
-        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
-
-        const nextStores = json.data && json.data.stores ? json.data.stores : state.stores.filter(s => !(s.store_name === storeName && isCustomNewStore(s)));
-        const nextSchemes = json.data && json.data.schemes ? json.data.schemes : state.schemes;
-        const nextPayLinks = json.data && json.data.pay_links && json.data.pay_links.length
-          ? json.data.pay_links
-          : state.payLinks;
-        const nextCustomPays = json.data && Array.isArray(json.data.custom_pays)
-          ? json.data.custom_pays
-          : state.customPays;
-
-        saveCache(nextStores, nextSchemes, nextPayLinks, nextCustomPays);
-        applyDataset(nextStores, nextSchemes, nextPayLinks, nextCustomPays, false);
-
-        finishProgress('已從 New Stores 刪除並完成同步');
-        els.addStoreStatus.textContent = `🗑️ ${json.message || '已刪除通路：' + storeName}`;
-        els.statusText.textContent = `已同步 ${state.stores.length} 個通路 / ${state.schemes.length} 個方案`;
-      } catch (err) {
-        hideProgress();
-        els.addStoreStatus.textContent = `❌ ${err.message}`;
-        alert(`刪除失敗：${err.message}`);
-      }
-    }
-
-    function renderCustomStoresList() {
-      if (!els.customStoresContainer) return;
-      const customList = state.stores.filter(isCustomNewStore);
-      if (!customList.length) {
-        els.customStoresContainer.innerHTML = '<div class="meta">目前 New Stores 分頁尚無自訂通路。</div>';
-        return;
-      }
-
-      els.customStoresContainer.innerHTML = customList.map(st => `
-        <div class="custom-store-item">
-          <div>
-            <strong>${escapeHtml(st.store_name)}</strong>
-            <span class="tag">${escapeHtml(st.main_cat)}</span>
-            <span class="tag">${escapeHtml(st.sub_cat)}</span>
-            <span class="meta" style="margin-left:6px;">${st.supported_pays && st.supported_pays.length ? escapeHtml(st.supported_pays.join('、')) : '未註明支付'}</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-warning btn-sm" data-edit-custom="${escapeAttr(st.store_name)}">編輯</button>
-            <button type="button" class="btn-danger btn-sm" data-del-custom="${escapeAttr(st.store_name)}">刪除</button>
-          </div>
-        </div>
-      `).join('');
-
-      els.customStoresContainer.querySelectorAll('[data-edit-custom]').forEach(btn => {
-        btn.addEventListener('click', () => startEditNewStore(btn.getAttribute('data-edit-custom')));
-      });
-      els.customStoresContainer.querySelectorAll('[data-del-custom]').forEach(btn => {
-        btn.addEventListener('click', () => handleDeleteNewStore(btn.getAttribute('data-del-custom')));
-      });
-    }
-
-    async function handleAddStoreSubmit() {
-      const url = els.gasUrl.value.trim();
-      if (!url) {
-        alert('請先在上方填入 Google Apps Script Web App 網址');
-        return;
-      }
-
-      const mainCat = els.newMainCatSelect.value === '__CUSTOM__'
-        ? els.newMainCatCustom.value.trim()
-        : els.newMainCatSelect.value.trim();
-      const subCat = els.newSubCatSelect.value === '__CUSTOM__'
-        ? els.newSubCatCustom.value.trim()
-        : els.newSubCatSelect.value.trim();
-      const storeName = els.newStoreName.value.trim();
-
-      const checkedPays = Array.from(els.newStorePaysGrid.querySelectorAll('input:checked'))
-        .map(cb => cb.value);
-
-      if (!mainCat || !subCat || !storeName) {
-        alert('請完整選擇或填寫大類別、小類別與通路名稱');
-        return;
-      }
-
-      const isEdit = Boolean(state.editingStoreOriginalName);
-      const oldName = state.editingStoreOriginalName;
-
-      els.btnSubmitStore.disabled = true;
-      els.addStoreStatus.textContent = isEdit ? '更新 New Stores 中...' : '寫入 New Stores 中...';
-      startProgress(isEdit ? '正在更新自訂通路並同步清單...' : '正在寫入新通路並更新清單...');
-
-      try {
-        const payload = isEdit
-          ? {
-              action: 'updateStore',
-              original_store_name: oldName,
-              main_cat: mainCat,
-              sub_cat: subCat,
-              store_name: storeName,
-              supported_pays: checkedPays
-            }
-          : {
-              action: 'addStore',
-              main_cat: mainCat,
-              sub_cat: subCat,
-              store_name: storeName,
-              supported_pays: checkedPays
-            };
-
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || (isEdit ? '更新失敗' : '寫入失敗'));
-
-        if (isEdit) {
-          if (state.selectedStoreName === oldName) {
-            state.selectedStoreName = storeName;
-            els.storeInput.value = storeName;
-          }
-          state.history = state.history.map(x => (x === oldName ? storeName : x));
-          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
-        }
-
-        const nextStores = json.data && json.data.stores ? json.data.stores : state.stores;
-        const nextSchemes = json.data && json.data.schemes ? json.data.schemes : state.schemes;
-        const nextPayLinks = json.data && json.data.pay_links && json.data.pay_links.length
-          ? json.data.pay_links
-          : state.payLinks;
-        const nextCustomPays = json.data && Array.isArray(json.data.custom_pays)
-          ? json.data.custom_pays
-          : state.customPays;
-
-        saveCache(nextStores, nextSchemes, nextPayLinks, nextCustomPays);
-        resetAddEditForm();
-        applyDataset(nextStores, nextSchemes, nextPayLinks, nextCustomPays, false);
-
-        finishProgress(isEdit ? '自訂通路已更新並同步完成' : '新通路已寫入並同步完成');
-        els.addStoreStatus.textContent = `✅ ${json.message}`;
-        els.statusText.textContent = `已同步 ${state.stores.length} 個通路 / ${state.schemes.length} 個方案`;
-      } catch (err) {
-        hideProgress();
-        els.addStoreStatus.textContent = `❌ ${err.message}`;
-      } finally {
-        els.btnSubmitStore.disabled = false;
-      }
-    }
-
-    function normToken(s) {
-      return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
-    }
-
-    function getPayLinkInfo(payMethod) {
-      const target = normToken(payMethod);
-      if (!target) return null;
-      return state.payLinks.find(pl => normToken(pl.pay_method) === target) || null;
-    }
-
-    function renderPayLinkBanner() {
-      const selectedPay = els.paySelect.value;
-      if (!selectedPay) {
-        els.payLinkBanner.className = 'pay-link-banner empty-hint';
-        els.payLinkBanner.innerHTML = '選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。';
-        return;
-      }
-
-      const info = getPayLinkInfo(selectedPay);
-      if (!info) {
-        els.payLinkBanner.className = 'pay-link-banner empty-hint';
-        els.payLinkBanner.innerHTML = `<strong>${escapeHtml(formatPayLabel(selectedPay))}</strong>：尚未在 Pay_Links 設定預設綁定卡源。`;
-        return;
-      }
-
-      els.payLinkBanner.className = 'pay-link-banner';
-      els.payLinkBanner.innerHTML = `
-        <div class="pay-link-title">預設綁定：${escapeHtml(info.linked_source || '未設定')}</div>
-        <div>${escapeHtml(info.note || '')}</div>
-      `;
-    }
-
-    function matchStoreToScheme(store, scheme) {
-      const targetCats = (scheme.target_cats || []).map(normToken).filter(Boolean);
-      const whiteList = (scheme.allowed_stores || []).map(normToken).filter(Boolean);
-      const blackList = (scheme.exclude_stores || []).map(normToken).filter(Boolean);
-
-      const storeMain = normToken(store.main_cat);
-      const storeSub = normToken(store.sub_cat);
-      const storeName = normToken(store.store_name);
-
-      if (blackList.length && storeName && blackList.includes(storeName)) return false;
-      if (!targetCats.length && !whiteList.length) return true;
-      if (targetCats.includes('all')) return true;
-      if (targetCats.includes('list') && storeName && whiteList.includes(storeName)) return true;
-
-      const nonSpecialCats = targetCats.filter(c => c !== 'all' && c !== 'list');
-      if (!nonSpecialCats.length) return false;
-
-      return (
-        (storeSub && nonSpecialCats.includes(storeSub)) ||
-        (storeMain && nonSpecialCats.includes(storeMain)) ||
-        (storeName && nonSpecialCats.includes(storeName))
-      );
-    }
-
-    function calcRewardAmount(amount, rate, roundType) {
-      const raw = amount * rate;
-      const rt = normToken(roundType);
-      if (rt.includes('四捨五入') || rt === 'round') return Math.round(raw);
-      if (rt.includes('無條件進位') || rt === 'ceil') return Math.ceil(raw);
-      return Math.floor(raw);
-    }
-
-    function getSheetNoteLines(item) {
-      const emptyWords = ['none', 'null', 'undefined', '無', 'true', 'false', '捨去', '無條件捨去', '四捨五入', '無條件進位'];
-      const merged = [item.note, item.group_id].filter(Boolean).join('\n');
-      return String(merged || '')
-        .split(/\r?\n|\|/)
-        .map(line => line.trim())
-        .filter(line => line && !emptyWords.includes(line.toLowerCase()));
-    }
-
-    function buildCheckoutLinkHtml(commonPays, activePaysFilter) {
-      const paysToShow = activePaysFilter && activePaysFilter.length
-        ? commonPays.filter(p => activePaysFilter.some(ap => normToken(ap) === normToken(p)))
-        : commonPays;
-
-      const rows = paysToShow.map(p => getPayLinkInfo(p)).filter(Boolean);
-      if (!rows.length) return '';
-
-      return `<div class="checkout-link-box">${rows.map(r => {
-        const isNfc = NFC_PAYS.includes(normToken(r.pay_method));
-        return `
-        <div class="checkout-link-row">
-          🔗 <strong>${escapeHtml(r.pay_method)}</strong>${isNfc ? '<span class="tag nfc-tag">感應刷卡</span>' : ''}（預設綁定：<strong>${escapeHtml(r.linked_source || '未設定')}</strong>）${r.note ? ` — ${escapeHtml(r.note)}` : ''}
-        </div>`;
-      }).join('')}</div>`;
-    }
-
-    const LOCATION_SENSITIVE_STORES = [
-      '麥當勞', '肯德基', '漢堡王', '星巴克', '路易莎咖啡', '85度C',
-      '海底撈', '屋馬燒肉', '茶六燒肉堂', '碳佐麻里', '雞湯大叔',
-      'gonna共樂遊', 'BRUN 不然', 'CAFE ACME', '貳樓', '樂子 the Diner',
-      'Mister Donut', 'COLD STONE', '21世紀風味館', 'Semeur聖娜', 'CupiCho',
-      '爭鮮迴轉壽司', '爭鮮PLUS', '錢都日式涮涮鍋', '客美多咖啡', 'すき家 SUKIYA',
-      '必勝客', '摩斯漢堡', '台灣壽司郎', 'CoCo都可', '鼎王麻辣鍋',
-      '無老鍋', '老四川巴蜀麻辣燙', 'JAI 宅', '輕井澤鍋物', '湯棧',
-      '大戶屋', '五十嵐', '50嵐', '得正', '五桐號', '龜記',
-      'UG TEA', '叮哥茶飲', 'CAFE!N', '%Arabica', 'COMPOSE COFFEE',
-      '清心福全', '三商餐飲', '錢櫃KTV', '好樂迪KTV', '享溫馨KTV',
-      '威秀影城', '國賓影城', '新光影城', '喜樂時代影城', '秀泰影城'
-    ];
-
-    function renderLocationWarning(store) {
-      if (!store) {
-        els.locationWarningBox.style.display = 'none';
-        els.locationWarningBox.innerHTML = '';
-        return;
-      }
-      const sName = String(store.store_name || '').trim();
-      const isSensitive =
-        (store.main_cat === '餐飲外送' && ['餐飲', '飲品', '娛樂'].includes(store.sub_cat)) ||
-        LOCATION_SENSITIVE_STORES.some(k => sName.toLowerCase().includes(k.toLowerCase()));
-
-      if (!isSensitive) {
-        els.locationWarningBox.style.display = 'none';
-        els.locationWarningBox.innerHTML = '';
-        return;
-      }
-
-      els.locationWarningBox.style.display = 'block';
-      els.locationWarningBox.innerHTML =
-        `⚠️ <strong>地點／歸類提醒（${escapeHtml(sName)}）：</strong>此品牌在不同場域（街邊店、百貨／購物中心、量販店、美食街或車站／醫院商場）可能由商場或賣場統一請款，刷卡 MCC 或認列類別不一定完全相同；結帳前請留意收銀／發票抬頭，必要時可改用行動支付或拆分成「${escapeHtml(sName)}（百貨／商場）」另行記錄。`;
-    }
-
-    function renderStorePayPicker(store) {
-      if (!store) {
-        els.storePayPicker.style.display = 'none';
-        els.storePayPicker.innerHTML = '';
-        return;
-      }
-
-      const sheetPaysNorm = (store.supported_pays || []).map(normToken);
-      const selectedCount = state.manualStorePays.length;
-      const statusHint = selectedCount
-        ? `已手動勾選 ${selectedCount} 項（僅計算所選支付）`
-        : '預設全不勾：顯示此通路所有可能回饋方案，點選下方支付可即時過濾';
-
-      const pays = getActivePaysList();
-
-      els.storePayPicker.style.display = 'block';
-      els.storePayPicker.innerHTML = `
-        <div class="store-pay-picker-header">
-          <span>💳 手動選擇現場可用支付方式（可複選）<span class="meta" style="font-weight:400; margin-left:6px;">${escapeHtml(statusHint)}</span></span>
-          ${selectedCount ? '<button type="button" class="link-clear" id="btnClearManualPays">清除勾選（看全部）</button>' : ''}
-        </div>
-        <div class="store-pay-chips">
-          ${pays.map(p => {
-            const isSelected = state.manualStorePays.some(mp => normToken(mp) === normToken(p));
-            const isSheetHint = sheetPaysNorm.includes(normToken(p)) ||
-              (NFC_PAYS.includes(normToken(p)) && sheetPaysNorm.includes(normToken('實體刷卡')));
-            const cls = [
-              'pay-chip-btn',
-              isSelected ? 'selected' : '',
-              isSheetHint ? 'sheet-hint' : ''
-            ].filter(Boolean).join(' ');
-            return `<button type="button" class="${cls}" data-manual-pay="${escapeAttr(p)}" title="${isSheetHint ? '試算表原記錄支援此支付（或綁定實體刷卡感應）' : '點擊加入現場支付'}">${isSelected ? '✓ ' : ''}${escapeHtml(formatPayLabel(p))}</button>`;
-          }).join('')}
-        </div>
-      `;
-
-      const clearBtn = document.getElementById('btnClearManualPays');
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          state.manualStorePays = [];
-          renderResults();
-        });
-      }
-
-      els.storePayPicker.querySelectorAll('.pay-chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pay = btn.getAttribute('data-manual-pay');
-          const exists = state.manualStorePays.some(mp => normToken(mp) === normToken(pay));
-          if (exists) {
-            state.manualStorePays = state.manualStorePays.filter(mp => normToken(mp) !== normToken(pay));
-          } else {
-            state.manualStorePays = [...state.manualStorePays, pay];
-          }
-          renderResults();
-        });
-      });
-    }
-
-    function parseSchemeDate(val, isEndOfDay) {
-      if (!val) return null;
-      const raw = String(val).trim();
-      if (!raw) return null;
-      const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (m) {
-        const y = Number(m[1]);
-        const mo = Number(m[2]) - 1;
-        const d = Number(m[3]);
-        return isEndOfDay ? new Date(y, mo, d, 23, 59, 59, 999) : new Date(y, mo, d, 0, 0, 0, 0);
-      }
-      const parsed = new Date(raw);
-      if (isNaN(parsed.getTime())) return null;
-      if (isEndOfDay) parsed.setHours(23, 59, 59, 999);
-      else parsed.setHours(0, 0, 0, 0);
-      return parsed;
-    }
-
-    function formatShortDate(val) {
-      if (!val) return '';
-      const raw = String(val).trim();
-      const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (m) return `${m[1]}/${String(m[2]).padStart(2, '0')}/${String(m[3]).padStart(2, '0')}`;
-      const d = new Date(raw);
-      if (isNaN(d.getTime())) return raw;
-      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function evaluateSchemeValidity(scheme) {
-      const fromRaw = scheme.valid_from || '';
-      const toRaw = scheme.valid_to || '';
-      const startDt = parseSchemeDate(fromRaw, false);
-      const endDt = parseSchemeDate(toRaw, true);
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-
-      const fromStr = formatShortDate(fromRaw);
-      const toStr = formatShortDate(toRaw);
-      let rangeLabel = '';
-      if (fromStr && toStr) rangeLabel = `${fromStr} ~ ${toStr}`;
-      else if (fromStr) rangeLabel = `${fromStr} 起`;
-      else if (toStr) rangeLabel = `至 ${toStr} 止`;
-
-      let status = 'active';
-      let daysLeft = null;
-      if (startDt && now < startDt) status = 'upcoming';
-      else if (endDt && now > endDt) status = 'expired';
-      else if (endDt) {
-        const diffMs = endDt.getTime() - todayStart.getTime();
-        daysLeft = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-        if (daysLeft <= 14) status = 'expiring_soon';
-      }
-      return { status, rangeLabel, daysLeft };
-    }
-
-    function renderResults() {
-      const topSelectedPay = els.paySelect.value;
-      const rawAmount = els.amountInput.value.trim();
-      const hasAmount = rawAmount !== '' && Number(rawAmount) > 0;
-      const amount = hasAmount ? Math.max(0, Number(rawAmount)) : 0;
-      const store = state.stores.find(s => s.store_name === state.selectedStoreName);
-
-      if (!store) {
-        els.storeSummary.style.display = 'none';
-        renderLocationWarning(null);
-        els.storePayPicker.style.display = 'none';
-        els.resultsContainer.innerHTML = '<div class="empty">目前無預設通路；請點選歷史搜尋紀錄、分類框格或輸入關鍵字查詢。</div>';
-        return;
-      }
-
-      const isCustom = isCustomNewStore(store);
-      els.storeSummary.style.display = 'flex';
-      els.storeSummary.innerHTML = `
-        <div>
-          <strong>${escapeHtml(store.store_name)}</strong>
-          ${isCustom ? '<span class="tag custom-store-tag">New Stores 自訂</span>' : ''}
-          ${store.main_cat ? `<span class="tag">${escapeHtml(store.main_cat)}</span>` : ''}
-          ${store.sub_cat ? `<span class="tag">${escapeHtml(store.sub_cat)}</span>` : ''}
-        </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span>試算表原註記：${store.supported_pays.length ? escapeHtml(store.supported_pays.join('、')) : '未註明'}</span>
-          ${isCustom ? `
-            <button type="button" class="btn-warning btn-sm" id="btnQuickEditStore">編輯</button>
-            <button type="button" class="btn-danger btn-sm" id="btnQuickDeleteStore">刪除</button>
-          ` : ''}
-        </div>
-      `;
-
-      if (isCustom) {
-        const qEdit = document.getElementById('btnQuickEditStore');
-        const qDel = document.getElementById('btnQuickDeleteStore');
-        if (qEdit) qEdit.addEventListener('click', () => startEditNewStore(store.store_name));
-        if (qDel) qDel.addEventListener('click', () => handleDeleteNewStore(store.store_name));
-      }
-
-      renderLocationWarning(store);
-      renderStorePayPicker(store);
-
-      let activePaysFilter = [...state.manualStorePays];
-      if (topSelectedPay) {
-        if (activePaysFilter.length) {
-          activePaysFilter = activePaysFilter.filter(p => normToken(p) === normToken(topSelectedPay));
-        } else {
-          activePaysFilter = [topSelectedPay];
-        }
-      }
-
-      const allPaysPool = getActivePaysList();
-
-      const allMatched = state.schemes
-        .filter(sc => matchStoreToScheme(store, sc))
-        .map(sc => {
-          const schemePays = sc.allowed_pays || [];
-          let commonPays = [];
-          if (activePaysFilter.length) {
-            if (schemePays.length) {
-              commonPays = schemePays.filter(p => activePaysFilter.some(ap => normToken(ap) === normToken(p)));
-              if (!commonPays.length) return null;
-            } else {
-              commonPays = [...activePaysFilter];
-            }
-          } else {
-            if (topSelectedPay) return null;
-            commonPays = schemePays.length ? [...schemePays] : [...allPaysPool];
-          }
-
-          const validity = evaluateSchemeValidity(sc);
-          const isExpired = validity.status === 'expired';
-          const isUpcoming = validity.status === 'upcoming';
-          const isInactiveDate = isExpired || isUpcoming;
-          const isCapped = isSchemeCappedByToggle(sc);
-
-          const minSpend = Number(sc.min_spend) || 0;
-          const isUnmetSpend = hasAmount && minSpend > 0 && amount < minSpend;
-          const rateNum = Number(sc.rate) || 0;
-          const rewardAmt = hasAmount
-            ? ((isUnmetSpend || isInactiveDate || isCapped) ? 0 : calcRewardAmount(amount, rateNum, sc.round_type))
-            : null;
-
-          return {
-            ...sc,
-            commonPays,
-            validity,
-            isExpired,
-            isUpcoming,
-            isInactiveDate,
-            isCapped,
-            minSpend,
-            isUnmetSpend,
-            rewardAmt
-          };
-        })
-        .filter(Boolean)
-        .sort((a, b) => {
-          if (a.isExpired !== b.isExpired) return a.isExpired ? 1 : -1;
-          if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? 1 : -1;
-          if (a.isCapped !== b.isCapped) return a.isCapped ? 1 : -1;
-          if (a.isUnmetSpend !== b.isUnmetSpend) return a.isUnmetSpend ? 1 : -1;
-          return (b.rate || 0) - (a.rate || 0);
-        });
-
-      const expiredCount = allMatched.filter(x => x.isExpired).length;
-      const visibleMatched = state.showExpiredSchemes
-        ? allMatched
-        : allMatched.filter(x => !x.isExpired);
-
-      if (!allMatched.length) {
-        els.resultsContainer.innerHTML = '<div class="empty">此通路與所選支付條件目前沒有符合的方案。</div>';
-        return;
-      }
-
-      const expiredToggleHtml = expiredCount > 0
-        ? `<div class="expired-toggle-bar">
-            <span class="meta" style="margin:0;">另有 ${expiredCount} 筆已過期方案</span>
-            <button type="button" class="btn-expand-toggle" id="btnToggleExpired">${state.showExpiredSchemes ? '隱藏已過期方案 ▴' : '顯示已過期方案 ▾'}</button>
-          </div>`
-        : '';
-
-      if (!visibleMatched.length) {
-        els.resultsContainer.innerHTML = expiredToggleHtml + '<div class="empty">目前有效期間內沒有符合的方案（可點上方按鈕查看已過期方案）。</div>';
-        const btnExp = document.getElementById('btnToggleExpired');
-        if (btnExp) {
-          btnExp.addEventListener('click', () => {
-            state.showExpiredSchemes = !state.showExpiredSchemes;
-            renderResults();
-          });
-        }
-        return;
-      }
-
-      let validRank = 0;
-      const cardsHtml = visibleMatched.map((item) => {
-        const pct = ((Number(item.rate) || 0) * 100).toFixed(2).replace(/\.?0+$/, '');
-        const payText = item.commonPays.map(formatPayLabel).join('、');
-        const notes = getSheetNoteLines(item);
-        const checkoutLinkHtml = buildCheckoutLinkHtml(item.commonPays, activePaysFilter);
-
-        let rankPrefix = '';
-        let isTopPick = false;
-        if (!item.isUnmetSpend && !item.isInactiveDate && !item.isCapped) {
-          validRank += 1;
-          rankPrefix = `#${validRank} `;
-          isTopPick = validRank === 1;
-        }
-
-        const cappedBadge = item.isCapped
-          ? '<span class="tag capped-tag">本月已滿額</span>'
-          : '';
-
-        const minSpendBadge = item.minSpend > 0
-          ? (item.isUnmetSpend
-            ? `<span class="tag unmet-tag">⚠️ 未滿門檻 NT$${item.minSpend}</span>`
-            : `<span class="tag min-spend-tag">門檻 NT$${item.minSpend}</span>`)
-          : '';
-
-        let dateBadge = '';
-        if (item.validity.status === 'expired') {
-          dateBadge = `<span class="tag expired-tag">已過期（${escapeHtml(item.validity.rangeLabel)}）</span>`;
-        } else if (item.validity.status === 'upcoming') {
-          dateBadge = `<span class="tag upcoming-tag">尚未開始（${escapeHtml(item.validity.rangeLabel)}）</span>`;
-        } else if (item.validity.status === 'expiring_soon') {
-          const leftTxt = item.validity.daysLeft === 0 ? '今日到期' : `剩 ${item.validity.daysLeft} 天`;
-          dateBadge = `<span class="tag expiring-soon-tag">⏳ ${leftTxt}（${escapeHtml(item.validity.rangeLabel)}）</span>`;
-        } else if (item.validity.rangeLabel) {
-          dateBadge = `<span class="tag date-range-tag">📅 ${escapeHtml(item.validity.rangeLabel)}</span>`;
-        }
-
-        let badgeText = '';
-        if (item.isExpired) badgeText = `已過期（原 ${pct}%）`;
-        else if (item.isUpcoming) badgeText = `尚未開始（${pct}%）`;
-        else if (item.isCapped) badgeText = `已滿額（原 ${pct}%）`;
-        else if (item.isUnmetSpend) badgeText = `未達門檻（原 ${pct}%）`;
-        else badgeText = hasAmount ? `${pct}%（約 $${item.rewardAmt}）` : `${pct}%`;
-
-        const fullNoteText = notes.join(' ');
-        const isLongNote = notes.length > 2 || fullNoteText.length > 52;
-        const noteInnerHtml = notes.length === 1
-          ? escapeHtml(notes[0])
-          : notes.map(n => `<div class="note-line">• ${escapeHtml(n)}</div>`).join('');
-
-        const noteHtml = notes.length
-          ? `<div class="scheme-note ${isLongNote ? 'is-collapsible' : ''}" data-expanded="false">
-              <div class="note-body ${isLongNote ? 'collapsed' : ''}">💡 <strong>搜尋提醒：</strong>${noteInnerHtml}</div>
-              ${isLongNote ? '<button type="button" class="note-toggle-btn">展開完整提醒 ▾</button>' : ''}
-            </div>`
-          : '';
-
-        const cardCls = [
-          'result-card',
-          isTopPick ? 'top-pick' : '',
-          item.isUnmetSpend ? 'unmet-spend' : '',
-          item.isExpired ? 'expired-scheme' : '',
-          item.isCapped ? 'capped-scheme' : ''
-        ].filter(Boolean).join(' ');
-
-        return `
-          <div class="${cardCls}">
-            <div class="result-header">
-              <div class="scheme-title">
-                ${rankPrefix}${item.card_name ? escapeHtml(item.card_name) + ' — ' : ''}${escapeHtml(item.scheme_name)}${cappedBadge}${minSpendBadge}${dateBadge}
-              </div>
-              <div class="rate-badge">${badgeText}</div>
-            </div>
-            <div class="meta">可用支付：${escapeHtml(payText || '依方案規定')}</div>
-            ${checkoutLinkHtml}
-            ${noteHtml}
-          </div>
-        `;
-      }).join('');
-
-      els.resultsContainer.innerHTML = expiredToggleHtml + cardsHtml;
-      const btnExp = document.getElementById('btnToggleExpired');
-      if (btnExp) {
-        btnExp.addEventListener('click', () => {
-          state.showExpiredSchemes = !state.showExpiredSchemes;
-          renderResults();
-        });
-      }
+    function saveLocalCapToggles() {
+      const map = {};
+      state.capToggles.forEach(t => { map[t.toggle_id] = !!t.is_capped; });
+      localStorage.setItem(STORAGE_KEYS.capToggles, JSON.stringify(map));
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
+    function normalizeArray(val) {
+      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
+      if (!val) return [];
+      return String(val).split(/[,、\/;|]/).map(x => x.trim()).filter(Boolean);
     }
 
-    init();
+    function normalizeScheme(raw) {
+      const name = raw.scheme_name || raw.name || raw.title || '';
+      const note = raw.note || raw.tip || raw.reminder || raw.description || '';
+      const merchants = normalizeArray(raw.merchants || raw.merchant || raw.channels || raw.channel);
+      const payments = normalizeArray(raw.payments || raw.payment || raw.pay_method);
+      const rateNum = parseFloat(String(raw.rate ?? raw.effectiveRate ?? raw.reward_rate ?? 0).replace('%', ''));
+      return {
+        scheme_id: raw.scheme_id || raw.id || name,
+        scheme_name: name,
+        category: raw.category || raw.big_cat || '',
+        sub_category: raw.sub_category || raw.small_cat || '',
+        merchants,
+        payments,
+        rate: Number.isFinite(rateNum) ? rateNum : 0,
+        start_date: raw.start_date || '',
+        end_date: raw.end_date || '',
+        note,
+        toggle_ids: normalizeArray(raw.toggle_ids || raw.toggle_id),
+        is_reminder: Boolean(raw.is_reminder)
+      };
+    }
+
+    // 判斷是否為「提醒卡片」
+    function isReminderScheme(s) {
+      if (s.is_reminder) return true;
+      const title = s.scheme_name || '';
+      const note = s.note || '';
+      return title.includes('提醒') || note.includes('本列為提醒卡片');
+    }
+
+    // 判斷是否與當前查詢條件「有關聯」（嚴格關聯：必須有輸入通路/篩選支付/分類才顯示提醒，避免無關時亂跳）
+    function isReminderRelated(s, { cat, subCat, keyword, pay }) {
+      const hasAnyFilter = Boolean(cat || subCat || keyword || pay);
+      if (!hasAnyFilter) return false; // 沒選任何條件時，不佔位顯示全部 0% 提醒
+
+      if (keyword) {
+        const kw = keyword.toLowerCase();
+        const inMerchants = s.merchants.some(m => m.toLowerCase().includes(kw) || kw.includes(m.toLowerCase()));
+        const inTitleOrNote = (s.scheme_name + ' ' + s.note).toLowerCase().includes(kw);
+        const inPayments = s.payments.some(p => p.toLowerCase().includes(kw));
+        if (!inMerchants && !inTitleOrNote && !inPayments) return false;
+      }
+
+      if (pay) {
+        const payMatch = s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()));
+        if (!payMatch) return false;
+      }
+
+      if (cat && s.category && s.category !== cat && s.category !== '行動支付提醒') return false;
+      if (subCat && s.sub_category && s.sub_category !== subCat) return false;
+
+      return true;
+    }
+
+    // 判斷一般方案是否符合目前篩選條件
+    function matchesFilters(s, { cat, subCat, keyword, pay }) {
+      if (cat && s.category !== cat) return false;
+      if (subCat && s.sub_category !== subCat) return false;
+      if (pay && !s.payments.some(p => p === pay || p.toLowerCase().includes(pay.toLowerCase()))) return false;
+      if (keyword) {
+        const kw = keyword.toLowerCase();
+        const hay = [s.scheme_name, s.category, s.sub_category, s.note, ...s.merchants, ...s.payments].join(' ').toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    }
+
+    function isSchemeCappedByToggle(s) {
+      const activeToggles = state.capToggles.filter(t => t.is_capped);
+      if (!activeToggles.length) return false;
+      for (const t of activeToggles) {
+        if (s.toggle_ids && s.toggle_ids.includes(t.toggle_id)) return true;
+        if (Array.isArray(t.keywords) && t.keywords.length) {
+          const text = (s.scheme_name + ' ' + s.note).toLowerCase();
+          if (t.keywords.every(k => text.includes(String(k).toLowerCase()))) return true;
+        }
+      }
+      return false;
+    }
+
+    function getPayLinkForPayments(payments) {
+      if (!payments || !payments.length) return null;
+      for (const p of payments) {
+        const found = state.payLinks.find(x => x.payment === p || p.includes(x.payment));
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function populateFilters() {
+      const cats = [...new Set(state.schemes.map(s => s.category).filter(Boolean))].sort();
+      const subCats = [...new Set(state.schemes.map(s => s.sub_category).filter(Boolean))].sort();
+      const pays = [...new Set(state.schemes.flatMap(s => s.payments).filter(Boolean))].sort();
+
+      const prevCat = els.catFilter.value;
+      const prevSub = els.subCatFilter.value;
+      const prevPay = els.payFilter.value;
+
+      els.catFilter.innerHTML = `<option value="">全部大類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      els.subCatFilter.innerHTML = `<option value="">全部小類</option>` + subCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      els.payFilter.innerHTML = `<option value="">全部支付方式</option>` + pays.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+
+      if (cats.includes(prevCat)) els.catFilter.value = prevCat;
+      if (subCats.includes(prevSub)) els.subCatFilter.value = prevSub;
+      if (pays.includes(prevPay)) els.payFilter.value = prevPay;
+    }
+
+    function renderCapToggles() {
+      els.capTogglesList.innerHTML = state.capToggles.map(t => `
+        <label class="cap-toggle-item ${t.is_capped ? 'active' : ''}">
+          <input type="checkbox" ${t.is_capped ? 'checked' : ''} data-toggle-id="${escapeHtml(t.toggle_id)}" />
+          <span>${escapeHtml(t.label)}</span>
+        </label>
+      `).join('');
+
+      els.capTogglesList.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', async (e) => {
+          const id = e.target.getAttribute('data-toggle-id');
+          const checked = e.target.checked;
+          const target = state.capToggles.find(t => t.toggle_id === id);
+          if (target) target.is_capped = checked;
+          saveLocalCapToggles();
+          renderCapToggles();
+          renderResults();
+          // 若有填入 GAS 網址，同步寫回試算表
+          if (state.gasUrl) {
+            try {
+              const sep = state.gasUrl.includes('?') ? '&' : '?';
+              await fetch(`${state.gasUrl}${sep}action=setCapToggle&toggle_id=${encodeURIComponent(id)}&is_capped=${checked}`);
+              els.capToggleHint.textContent = '已同步至試算表';
+            } catch (_) {
+              els.capToggleHint.textContent = '已本機儲存（雲端同步略過）';
+            }
+          }
+        });
+      });
+    }
+
+    function renderHistory() {
+      els.historyTitle.textContent = `🕘 歷史搜尋紀錄（${state.history.length} / 20 筆）`;
+      const kw = els.merchantInput.value.trim();
+      els.historyChips.innerHTML = state.history.map(item => `
+        <button type="button" class="chip ${item === kw ? 'active' : ''}" data-kw="${escapeHtml(item)}">${escapeHtml(item)}</button>
+      `).join('');
+      els.historyChips.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          els.merchantInput.value = btn.getAttribute('data-kw');
+          renderHistory();
+          renderResults();
+        });
+      });
+    }
+
+    function updatePayLinkHint() {
+      const pay = els.payFilter.value;
+      if (!pay) {
+        els.payLinkHint.textContent = '選擇特定「支付方式」後，此處會顯示預設綁定卡片／帳戶與結帳提醒。';
+        return;
+      }
+      const pl = state.payLinks.find(x => x.payment === pay);
+      if (pl) {
+        els.payLinkHint.innerHTML = `<b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}`;
+      } else {
+        els.payLinkHint.textContent = `已選擇 ${pay}（Pay_Links 尚無專屬備註）`;
+      }
+    }
+
+    function renderResults() {
+      const filters = {
+        cat: els.catFilter.value,
+        subCat: els.subCatFilter.value,
+        keyword: els.merchantInput.value.trim(),
+        pay: els.payFilter.value
+      };
+      const amount = parseFloat(els.amountInput.value) || 0;
+
+      // 1. 拆出「相關提醒卡片」：只跟目前篩選/通路有關時才出現
+      const reminderItems = state.schemes
+        .filter(s => isReminderScheme(s) && isReminderRelated(s, filters));
+
+      // 2. 一般回饋卡片
+      const normalItems = state.schemes
+        .filter(s => !isReminderScheme(s) && matchesFilters(s, filters))
+        .map(s => ({ ...s, isCapped: isSchemeCappedByToggle(s) }))
+        .sort((a, b) => {
+          if (a.isCapped !== b.isCapped) return a.isCapped ? 1 : -1;
+          return (b.rate || 0) - (a.rate || 0);
+        });
+
+      // 渲染方案 A：獨立置頂提醒橫幅
+      if (reminderItems.length > 0) {
+        els.reminderContainer.innerHTML = `
+          <div class="reminder-banner">
+            <div class="reminder-banner-title">
+              <span>💡 相關通路活動／行動支付提醒（${reminderItems.length}）</span>
+              <span style="font-size:12px;font-weight:600;color:#c2410c;">不影響下方回饋率排行</span>
+            </div>
+            ${reminderItems.map(r => {
+              const pl = getPayLinkForPayments(r.payments);
+              const dateText = (r.start_date && r.end_date) ? `${r.start_date} ~ ${r.end_date}` : '';
+              return `
+                <div class="reminder-item">
+                  <div class="reminder-item-head">
+                    <span class="reminder-name">${escapeHtml(r.scheme_name)}</span>
+                    ${dateText ? `<span class="reminder-badge">📅 ${escapeHtml(dateText)}</span>` : ''}
+                  </div>
+                  ${pl ? `<div class="reminder-paylink">🔗 <b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}</div>` : ''}
+                  ${r.note ? `<div class="reminder-note">${escapeHtml(r.note)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        els.reminderContainer.innerHTML = '';
+      }
+
+      // 渲染一般回饋排行卡片
+      if (!normalItems.length) {
+        els.resultsContainer.innerHTML = `<div class="empty-state">找不到符合條件的回饋方案，請試著清空篩選或換個關鍵字。</div>`;
+        return;
+      }
+
+      els.resultsContainer.innerHTML = normalItems.map((s, idx) => {
+        const pl = getPayLinkForPayments(s.payments);
+        const dateText = (s.start_date && s.end_date) ? `${s.start_date} ~ ${s.end_date}` : '';
+        const estReward = amount > 0 ? Math.round((amount * s.rate) / 100) : null;
+        return `
+          <div class="result-card ${idx === 0 && !s.isCapped ? 'rank-1' : ''} ${s.isCapped ? 'is-capped' : ''}">
+            <div class="result-top">
+              <div>
+                <div class="result-title-wrap">
+                  <span class="result-title">#${idx + 1} ${escapeHtml(s.scheme_name)}</span>
+                  ${dateText ? `<span class="date-badge">📅 ${escapeHtml(dateText)}</span>` : ''}
+                  ${s.isCapped ? `<span class="capped-badge">本月已滿額（已降級）</span>` : ''}
+                </div>
+                <div class="result-meta">可用支付：${escapeHtml(s.payments.join('、') || '—')}</div>
+              </div>
+              <div class="rate-wrap">
+                <div class="rate-value">${s.rate}%</div>
+                ${estReward !== null ? `<div class="rate-amount">預估回饋約 $${estReward}</div>` : ''}
+              </div>
+            </div>
+            ${pl ? `<div class="box-green">🔗 <b>${escapeHtml(pl.payment)}</b>（預設綁定：<b>${escapeHtml(pl.linked_source)}</b>）— ${escapeHtml(pl.note)}</div>` : ''}
+            ${s.note ? `<div class="box-amber">💡 提醒：${escapeHtml(s.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncFromGas() {
+      const url = els.gasUrlInput.value.trim();
+      if (!url) {
+        alert('請先貼上 Google Apps Script Web App 網址');
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.setItem(STORAGE_KEYS.gasUrl, url);
+      els.syncStatus.textContent = '同步中...';
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=getAll`);
+        const json = await res.json();
+        const data = json.data || json;
+        if (Array.isArray(data.schemes) && data.schemes.length) {
+          state.schemes = data.schemes.map(normalizeScheme);
+        }
+        if (Array.isArray(data.payLinks) && data.payLinks.length) {
+          state.payLinks = data.payLinks;
+        }
+        if (Array.isArray(data.capToggles) && data.capToggles.length) {
+          state.capToggles = data.capToggles.map(t => ({
+            toggle_id: t.toggle_id || t.id,
+            label: t.label || t.name || t.toggle_id,
+            is_capped: t.is_capped === true || t.is_capped === 'TRUE' || t.is_capped === 'true',
+            keywords: normalizeArray(t.keywords)
+          }));
+          saveLocalCapToggles();
+        }
+        populateFilters();
+        renderCapToggles();
+        renderResults();
+        els.syncStatus.textContent = `已同步 ${state.schemes.length} 筆方案 / ${state.payLinks.length} 筆支付設定`;
+      } catch (err) {
+        els.syncStatus.textContent = '同步失敗，目前顯示預設資料';
+      }
+    }
+
+    // 綁定事件
+    els.gasUrlInput.value = state.gasUrl;
+    els.syncBtn.addEventListener('click', syncFromGas);
+    [els.catFilter, els.subCatFilter, els.payFilter, els.amountInput].forEach(el => {
+      el.addEventListener('change', () => { updatePayLinkHint(); renderResults(); });
+      el.addEventListener('input', () => { updatePayLinkHint(); renderResults(); });
+    });
+    els.merchantInput.addEventListener('input', () => { renderHistory(); renderResults(); });
+    els.merchantInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveHistory(els.merchantInput.value);
+    });
+    els.merchantInput.addEventListener('blur', () => {
+      if (els.merchantInput.value.trim()) saveHistory(els.merchantInput.value);
+    });
+    els.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem(STORAGE_KEYS.history);
+      renderHistory();
+    });
+
+    // 初始化
+    populateFilters();
+    renderCapToggles();
+    renderHistory();
+    updatePayLinkHint();
+    renderResults();
   </script>
 </body>
 </html>
